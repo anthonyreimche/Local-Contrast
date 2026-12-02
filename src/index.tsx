@@ -8,7 +8,8 @@
 // mask's in the Masking panel.
 
 import { LocalContrastPanel, TITLE } from "./Panel";
-import { DRAW_KEYS, EDIT_KEYS, EXT_ID, qualified, rederivePatch, resetPatch } from "./params";
+import { DEFAULT_PARAMS } from "./model";
+import { DRAW_KEYS, EDIT_KEYS, EXT_ID, qualified, readParams, rederivePatch, resetPatch, sameEdit } from "./params";
 import { api, initRuntime, type DevelopView, type Host } from "./rt";
 import { localContrastStage } from "./stage";
 
@@ -16,8 +17,10 @@ export const PANEL_ID = `${EXT_ID}.panel`;
 
 let unsubscribe: (() => void) | null = null;
 
+/** A photo already at the defaults, touched or not, makes no undo step. */
 function reset(): void {
   const dev = api.stores.useDevelopStore.getState();
+  if (sameEdit(readParams(dev.paramBag), DEFAULT_PARAMS)) return;
   dev.setDynParams(resetPatch());
   void dev.commitEdit(`${TITLE} reset`);
 }

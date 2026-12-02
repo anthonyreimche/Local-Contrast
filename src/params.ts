@@ -24,7 +24,7 @@ export const LABELS: Record<EditKey, string> = {
   detail: "Detail",
   highlights: "Highlights",
   shadows: "Shadows",
-  midtone: "Midtone range",
+  midtone: "Midtones",
   coarseness: "Coarseness",
   contrast: "Contrast",
 };
@@ -66,19 +66,17 @@ function drawsPatch(p: Params): Patch {
   return { [qualified("llDraws")]: counts.llDraws, [qualified("blDraws")]: counts.blDraws };
 }
 
-/** The edit and its draw counts. */
+/** The edit and its draw counts: what every change writes, since Paste
+ *  Settings merges the copied keys over the target's and a key left out would
+ *  keep the target's value. */
 export function bagPatch(p: Params): Patch {
   const out: Patch = {};
   for (const key of EDIT_KEYS) out[qualified(key)] = bagValue(p, key);
   return { ...out, ...drawsPatch(p) };
 }
 
-/** `keys` of `p` and the draw counts `p` needs: what a control writes. */
-export function editPatch(p: Params, keys: readonly EditKey[]): Patch {
-  const out: Patch = {};
-  for (const key of keys) out[qualified(key)] = bagValue(p, key);
-  return { ...out, ...drawsPatch(p) };
-}
+/** The same edit, as the bag would hold each. */
+export const sameEdit = (a: Params, b: Params): boolean => EDIT_KEYS.every((key) => bagValue(a, key) === bagValue(b, key));
 
 /** The draw counts the bag's edit needs, when the bag holds others. */
 export function rederivePatch(bag: Bag): Patch | null {

@@ -10,7 +10,7 @@
 import type { DevelopState, SafelightAPI } from "./safelight";
 
 /** The develop store as this extension reads it: the photo's bag and its masks'. */
-export type DevelopView = Pick<DevelopState, "paramBag" | "setDynParams" | "commitEdit" | "updateMaskBag"> & {
+export type DevelopView = Pick<DevelopState, "photoId" | "paramBag" | "setDynParams" | "commitEdit" | "updateMaskBag"> & {
   params: { masks: readonly { id: string; bag?: Record<string, unknown> }[] };
 };
 
@@ -20,9 +20,9 @@ export interface DevelopStore {
 }
 
 export type Host = Pick<SafelightAPI, "react" | "registerPanel" | "registerProcessingStage"> & {
-  components: Pick<SafelightAPI["components"], "Slider">;
+  components: Pick<SafelightAPI["components"], "Panel" | "Slider">;
   ui: Pick<SafelightAPI["ui"], "Section" | "SegmentedControl" | "Select" | "Stack" | "Toggle">;
-  develop: Pick<SafelightAPI["develop"], "useParamScope">;
+  develop: Pick<SafelightAPI["develop"], "useParamScope" | "prewarmStages">;
   stores: { useDevelopStore: DevelopStore };
 };
 

@@ -6,8 +6,8 @@
 // when it changes; its masks live there too, for the extension's re-derive
 // subscription. Reads fall back to the defaults of the registered stages'
 // uniforms, as Safelight's do. Core's Slider is a stub that keeps the props it
-// was last drawn with, so a test can drive a drag and its release; the kit's
-// controls are plain DOM. `getParams` reads the bag as it is now, as the
+// was last drawn with, so a test can drive a drag and its release; its Panel
+// is a plain section naming its title; the kit's controls are plain DOM. `getParams` reads the bag as it is now, as the
 // host's does, which a drag faster than React's renders relies on.
 
 import * as React from "react";
@@ -15,6 +15,7 @@ import { create } from "zustand";
 import type { DevelopView, Host } from "../../src/rt";
 import type {
   PanelContribution,
+  PanelProps,
   ParamScope,
   ProcessingStageContribution,
   SegmentedControlProps,
@@ -40,14 +41,21 @@ export interface Rig {
   setMasks(masks: { id: string; bag?: Record<string, unknown> }[]): void;
   /** A mask's bag. */
   maskBag(id: string): Readonly<Record<string, unknown>> | undefined;
+  /** Opens another photo in Develop, with an empty bag. */
+  openPhoto(id: string): void;
+  /** How many times the extension asked core to build its stages ahead. */
+  warms(): number;
 }
 
-export function fakeApi(initial: Record<string, unknown> = {}): Rig {
+/** `maskId` makes the panel's scope a mask's, as the Masking panel's Adjust tab does. */
+export function fakeApi(initial: Record<string, unknown> = {}, options: { maskId?: string } = {}): Rig {
   const panels: PanelContribution[] = [];
   const stages: ProcessingStageContribution[] = [];
   const commits: string[] = [];
+  let warms = 0;
   const defaults = new Map<string, unknown>();
   const develop = create<DevelopView>()((set) => ({
+    photoId: "photo-1",
     paramBag: { ...initial },
     params: { masks: [] },
     setDynParams: (patch) =>
@@ -68,7 +76,7 @@ export function fakeApi(initial: Record<string, unknown> = {}): Rig {
   function useParamScope(): ParamScope {
     const params = develop((s) => s.paramBag);
     return {
-      maskId: null,
+      maskId: options.maskId ?? null,
       getParam: (key) => (key in params ? params[key] : defaults.get(key)),
       getParams: () => develop.getState().paramBag,
       setParams: (patch) => develop.getState().setDynParams(patch),
@@ -89,9 +97,9 @@ export function fakeApi(initial: Record<string, unknown> = {}): Rig {
       stages.push(c);
       for (const u of c.uniforms) defaults.set(`${c.id}.${u.key}`, u.default);
     },
-    components: { Slider },
+    components: { Slider, Panel },
     ui,
-    develop: { useParamScope },
+    develop: { useParamScope, prewarmStages: () => void warms++ },
     stores: { useDevelopStore: develop },
   };
 
@@ -103,6 +111,8 @@ export function fakeApi(initial: Record<string, unknown> = {}): Rig {
     commits,
     replace: (params) => develop.setState({ paramBag: { ...params } }),
     setMasks: (masks) => develop.setState({ params: { masks } }),
+    openPhoto: (id) => develop.setState({ photoId: id, paramBag: {} }),
+    warms: () => warms,
     maskBag: (id) => develop.getState().params.masks.find((m) => m.id === id)?.bag,
     sliders: (root) =>
       [...root.querySelectorAll("[data-slider]")].map((el) => {
@@ -115,8 +125,12 @@ export function fakeApi(initial: Record<string, unknown> = {}): Rig {
 
 const e = React.createElement;
 
+function Panel(props: PanelProps) {
+  return e("section", { "data-panel": props.title }, props.children);
+}
+
 const ui: Host["ui"] = {
-  Stack: (props: StackProps) => e("div", { "data-stack": "" }, props.children),
+  Stack: (props: StackProps) => e("div", { "data-stack": "", style: props.style }, props.children),
   Section: (props) => e("section", { "aria-label": String(props.title) }, e("h3", null, props.title), props.children),
   Toggle: (props: ToggleProps) =>
     e(
@@ -130,7 +144,11 @@ const ui: Host["ui"] = {
       "div",
       { role: "radiogroup" },
       props.options.map((o) =>
-        e("button", { key: o.value, role: "radio", "aria-checked": o.value === props.value, onClick: () => props.onChange(o.value) }, o.label),
+        e(
+          "button",
+          { key: o.value, role: "radio", title: o.title, "aria-checked": o.value === props.value, onClick: () => props.onChange(o.value) },
+          o.label,
+        ),
       ),
     ),
   Select: (props: SelectProps) =>

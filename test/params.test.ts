@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PARAMS, LL_DRAWS, bilateralDraws } from "../src/model";
-import { DRAW_KEYS, EDIT_KEYS, STAGE_ID, bagPatch, editPatch, qualified, readParams, rederivePatch, resetPatch } from "../src/params";
+import { DRAW_KEYS, EDIT_KEYS, STAGE_ID, bagPatch, qualified, readParams, rederivePatch, resetPatch, sameEdit } from "../src/params";
 
 describe("the bag", () => {
   it("keys every value under the stage", () => {
@@ -35,12 +35,10 @@ describe("the bag", () => {
     expect(bl).toMatchObject({ [qualified("llDraws")]: 0, [qualified("blDraws")]: bilateralDraws(30, 5) });
   });
 
-  it("writes a control's keys with the draw counts", () => {
-    expect(editPatch({ ...DEFAULT_PARAMS, on: true, detail: 1 }, ["detail"])).toEqual({
-      [qualified("detail")]: 1,
-      [qualified("llDraws")]: LL_DRAWS,
-      [qualified("blDraws")]: 0,
-    });
+  it("compares edits as the bag holds them", () => {
+    expect(sameEdit(readParams({}), DEFAULT_PARAMS)).toBe(true);
+    expect(sameEdit({ ...DEFAULT_PARAMS, detail: 1 }, DEFAULT_PARAMS)).toBe(false);
+    expect(sameEdit({ ...DEFAULT_PARAMS, mode: "bilateral" }, DEFAULT_PARAMS)).toBe(false);
   });
 
   it("re-derives draw counts a paste left behind, and only then", () => {

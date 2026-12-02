@@ -55,16 +55,16 @@ var e = {
 	}
 }], r = Math.fround, i = (e) => r(r(e + .5) / 6), a = 3e3, o = 1.25, s = (e) => Math.floor(e + .5);
 function c(e, t, n, i) {
-	let o = r(n) < .5 ? .5 : r(n), c = (e, t, n) => Math.min(Math.max(e, t), n), l = c(s(r(e / o)), 4, a), u = c(s(r(t / o)), 4, a), d = c(s(r(100 / r(i))), 4, 50), f = Math.max(r(t / u), r(e / l)), p = r(100 / d), m = r(1 / f), h = r(1 / p), g = Math.ceil(r(e * m)) + 1, _ = Math.ceil(r(t * m)) + 1, v = Math.ceil(r(100 * h)) + 1;
+	let o = r(n) < .5 ? .5 : r(n), c = (e, t, n) => Math.min(Math.max(e, t), n), l = c(s(r(e / o)), 4, a), u = c(s(r(t / o)), 4, a), d = c(s(r(100 / r(i))), 4, 50), f = Math.max(r(t / u), r(e / l)), p = r(100 / d), m = r(1 / f), h = r(1 / p), ee = Math.ceil(r(e * m)) + 1, g = Math.ceil(r(t * m)) + 1, _ = Math.ceil(r(100 * h)) + 1;
 	return {
 		sigmaS: f,
 		sigmaR: p,
 		invS: m,
 		invR: h,
-		sizeX: g,
-		sizeY: _,
-		sizeZ: v,
-		quads: Math.ceil(v / 4)
+		sizeX: ee,
+		sizeY: g,
+		sizeZ: _,
+		quads: Math.ceil(_ / 4)
 	};
 }
 var l = (e) => Math.floor(2 * e) + 4, u = (e) => Math.ceil(l(e) / 24), d = (e, t) => 1 + e * (2 * t + 1) + 2, f = (e) => c(4096, 4096, 50, e).quads, p = (e) => Math.max(1.25 * e, 24);
@@ -72,7 +72,7 @@ function m(e, t) {
 	return d(f(t), u(p(e)));
 }
 var h = 1024;
-function g(e) {
+function ee(e) {
 	return e.on ? e.mode === "laplacian" ? {
 		llDraws: 28,
 		blDraws: 0
@@ -86,7 +86,7 @@ function g(e) {
 }
 //#endregion
 //#region src/params.ts
-var _ = "local-contrast", v = `${_}.lightness`, y = [
+var g = "local-contrast", _ = `${g}.lightness`, v = [
 	"on",
 	"mode",
 	"detail",
@@ -95,72 +95,65 @@ var _ = "local-contrast", v = `${_}.lightness`, y = [
 	"midtone",
 	"coarseness",
 	"contrast"
-], b = [
+], te = [
 	"detail",
 	"highlights",
 	"shadows",
 	"midtone",
 	"coarseness",
 	"contrast"
-], x = ["llDraws", "blDraws"], S = {
+], y = ["llDraws", "blDraws"], b = {
 	on: "Enabled",
 	mode: "Mode",
 	detail: "Detail",
 	highlights: "Highlights",
 	shadows: "Shadows",
-	midtone: "Midtone range",
+	midtone: "Midtones",
 	coarseness: "Coarseness",
 	contrast: "Contrast"
-}, C = (e) => `${v}.${e}`, w = (e) => typeof e == "number" && Number.isFinite(e), ee = (e) => +(e === "laplacian");
-function T(n) {
-	let r = { ...e }, i = n[C("on")];
-	typeof i == "boolean" ? r.on = i : w(i) && (r.on = i >= .5);
-	let a = n[C("mode")];
-	w(a) && (r.mode = a >= .5 ? "laplacian" : "bilateral");
-	for (let e of b) {
-		let i = n[C(e)];
-		w(i) && (r[e] = Math.min(Math.max(i, t[e].min), t[e].max));
+}, x = (e) => `${_}.${e}`, S = (e) => typeof e == "number" && Number.isFinite(e), ne = (e) => +(e === "laplacian");
+function C(n) {
+	let r = { ...e }, i = n[x("on")];
+	typeof i == "boolean" ? r.on = i : S(i) && (r.on = i >= .5);
+	let a = n[x("mode")];
+	S(a) && (r.mode = a >= .5 ? "laplacian" : "bilateral");
+	for (let e of te) {
+		let i = n[x(e)];
+		S(i) && (r[e] = Math.min(Math.max(i, t[e].min), t[e].max));
 	}
 	return r;
 }
-function E(e, t) {
-	return t === "on" ? e.on : t === "mode" ? ee(e.mode) : e[t];
+function w(e, t) {
+	return t === "on" ? e.on : t === "mode" ? ne(e.mode) : e[t];
 }
-function D(e) {
-	let t = g(e);
+function T(e) {
+	let t = ee(e);
 	return {
-		[C("llDraws")]: t.llDraws,
-		[C("blDraws")]: t.blDraws
+		[x("llDraws")]: t.llDraws,
+		[x("blDraws")]: t.blDraws
 	};
 }
-function te(e) {
+function E(e) {
 	let t = {};
-	for (let n of y) t[C(n)] = E(e, n);
+	for (let n of v) t[x(n)] = w(e, n);
 	return {
 		...t,
-		...D(e)
+		...T(e)
 	};
 }
-function ne(e, t) {
-	let n = {};
-	for (let r of t) n[C(r)] = E(e, r);
-	return {
-		...n,
-		...D(e)
-	};
+var re = (e, t) => v.every((n) => w(e, n) === w(t, n));
+function D(e) {
+	if (![...v, ...y].some((t) => x(t) in e)) return null;
+	let t = T(C(e));
+	return y.every((n) => e[x(n)] === t[x(n)]) ? null : t;
 }
-function O(e) {
-	if (![...y, ...x].some((t) => C(t) in e)) return null;
-	let t = D(T(e));
-	return x.every((n) => e[C(n)] === t[C(n)]) ? null : t;
-}
-var re = () => te(e), k, A;
-function ie(e) {
-	A = e, k = e.react;
+var ie = () => E(e), O, k;
+function ae(e) {
+	k = e, O = e.react;
 }
 //#endregion
 //#region src/Panel.tsx
-var j = "Local Contrast", M = {
+var A = "Local Contrast", j = {
 	detail: {
 		factor: 100,
 		offset: 100,
@@ -177,9 +170,9 @@ var j = "Local Contrast", M = {
 		step: 1
 	},
 	midtone: {
-		factor: 1,
+		factor: 100,
 		offset: 0,
-		step: .001
+		step: .1
 	},
 	coarseness: {
 		factor: 1,
@@ -191,13 +184,37 @@ var j = "Local Contrast", M = {
 		offset: 0,
 		step: 1
 	}
-}, N = (e, t) => t * M[e].factor + M[e].offset, ae = (e, t) => (t - M[e].offset) / M[e].factor, oe = [{
+}, M = (e) => (String(e).split(".")[1] ?? "").length, N = (e, t) => {
+	let { step: n } = j[e];
+	return Number((Math.round(t / n) * n).toFixed(M(n)));
+}, P = (e, t) => N(e, t * j[e].factor + j[e].offset), oe = (e, t) => {
+	let { factor: n, offset: r, step: i } = j[e];
+	return Number(((t - r) / n).toFixed(M(i) + Math.round(Math.log10(n))));
+}, se = [{
 	value: "laplacian",
-	label: "Local laplacian"
+	label: "Laplacian",
+	title: "Local laplacian: works on detail of every size and keeps edges free of halos."
 }, {
 	value: "bilateral",
-	label: "Bilateral grid"
-}], se = {
+	label: "Bilateral",
+	title: "Bilateral grid: faster, and works on detail of one size, set by Coarseness."
+}], ce = {
+	detail: "100 % leaves the photo alone. Higher boosts local contrast, lower smooths it.",
+	highlights: "The contrast of tones far brighter than their surroundings. Below 100 % compresses them, for an HDR look.",
+	shadows: "The contrast of tones far darker than their surroundings. Below 100 % compresses them, for an HDR look.",
+	midtone: "Midtone range: how wide a band of tones counts as midtones. Lower compresses more of the tonal range; higher gives detail a stronger boost.",
+	coarseness: "The size of the detail it works on, in pixels of the full photo.",
+	contrast: "The L* difference that counts as an edge, not overall contrast. Lower keeps finer edges and takes longer to render, down to 2; 1 renders as 2."
+}, le = (e, t) => Math.abs(e - t) < 1e-9, ue = 2e3;
+function de(e) {
+	if (typeof requestIdleCallback == "function") {
+		let t = requestIdleCallback(e, { timeout: ue });
+		return () => cancelIdleCallback(t);
+	}
+	let t = setTimeout(e, ue);
+	return () => clearTimeout(t);
+}
+var fe = (e) => k.stores.useDevelopStore.subscribe(e), pe = () => k.stores.useDevelopStore.getState().photoId, me = {
 	laplacian: [
 		"highlights",
 		"shadows",
@@ -205,69 +222,80 @@ var j = "Local Contrast", M = {
 	],
 	bilateral: ["coarseness", "contrast"]
 };
-function P() {
-	let { Slider: r } = A.components, { Select: i, SegmentedControl: a, Stack: o, Toggle: s } = A.ui, c = A.develop.useParamScope(), l = T(c.getParams()), u = (e, t) => c.setParams(ne(e, t)), d = (e, t) => u({
-		...T(c.getParams()),
-		...e,
-		on: !0
-	}, ["on", t]), f = (n) => {
-		let i = t[n];
-		return /* @__PURE__ */ k.createElement(r, {
+function he() {
+	let { Panel: r, Slider: i } = k.components, { Select: a, SegmentedControl: o, Stack: s, Toggle: c } = k.ui, l = k.develop.useParamScope(), u = C(l.getParams()), d = O.useRef(!1), f = O.useSyncExternalStore(fe, pe);
+	O.useEffect(() => {
+		if (f && !u.on) return de(() => k.develop.prewarmStages());
+	}, [f, u.on]);
+	let p = (e) => l.setParams(E(e)), m = (n) => {
+		let r = t[n];
+		return /* @__PURE__ */ O.createElement("div", {
 			key: n,
-			label: S[n],
-			value: N(n, l[n]),
-			min: N(n, i.min),
-			max: N(n, i.max),
-			step: M[n].step,
-			defaultValue: N(n, e[n]),
-			onChange: (e) => {
-				d({ [n]: Math.min(Math.max(ae(n, e), i.min), i.max) }, n);
+			title: ce[n]
+		}, /* @__PURE__ */ O.createElement(i, {
+			label: b[n],
+			value: P(n, u[n]),
+			min: P(n, r.min),
+			max: P(n, r.max),
+			step: j[n].step,
+			defaultValue: P(n, e[n]),
+			onChange: (t) => {
+				let i = C(l.getParams()), a = Math.min(Math.max(oe(n, N(n, t)), r.min), r.max);
+				if (le(a, i[n])) return;
+				let o = i.on || !le(a, e[n]);
+				p({
+					...i,
+					[n]: a,
+					on: o
+				}), d.current = !0;
 			},
-			onCommit: () => c.commit(`${j}: ${S[n].toLowerCase()}`)
-		});
-	};
-	return /* @__PURE__ */ k.createElement(o, {
-		gap: 6,
-		style: { padding: 8 }
-	}, /* @__PURE__ */ k.createElement(s, {
-		checked: l.on,
-		label: S.on,
+			onCommit: () => {
+				d.current && (d.current = !1, l.commit(`${A}: ${b[n].toLowerCase()}`));
+			}
+		}));
+	}, h = /* @__PURE__ */ O.createElement(s, { gap: 6 }, /* @__PURE__ */ O.createElement(c, {
+		checked: u.on,
+		label: b.on,
 		onChange: (e) => {
-			u({
-				...T(c.getParams()),
+			p({
+				...C(l.getParams()),
 				on: e
-			}, ["on"]), c.commit(`${j}: ${e ? "on" : "off"}`);
+			}), l.commit(`${A}: ${e ? "on" : "off"}`);
 		}
-	}), /* @__PURE__ */ k.createElement(a, {
+	}), /* @__PURE__ */ O.createElement(o, {
 		size: "sm",
-		value: l.mode,
-		options: oe,
+		value: u.mode,
+		options: se,
 		onChange: (e) => {
-			d({ mode: e === "bilateral" ? "bilateral" : "laplacian" }, "mode"), c.commit(`${j}: ${S.mode.toLowerCase()}`);
+			let t = e === "bilateral" ? "bilateral" : "laplacian", n = C(l.getParams());
+			t !== n.mode && (p({
+				...n,
+				mode: t,
+				on: !0
+			}), l.commit(`${A}: ${b.mode.toLowerCase()}`));
 		}
-	}), f("detail"), se[l.mode].map(f), /* @__PURE__ */ k.createElement(i, {
+	}), /* @__PURE__ */ O.createElement(s, { gap: 2 }, m("detail"), me[u.mode].map(m)), /* @__PURE__ */ O.createElement(a, {
 		value: "",
 		placeholder: "Presets",
-		ariaLabel: `${j} presets`,
+		ariaLabel: `${A} presets`,
 		options: n.map((e) => ({
 			value: e.id,
 			label: e.label
 		})),
 		onChange: (e) => {
 			let t = n.find((t) => t.id === e);
-			if (!t) return;
-			let r = {
-				...T(c.getParams()),
+			t && (p({
+				...C(l.getParams()),
 				...t.params,
 				on: !0
-			};
-			u(r, y.filter((e) => e === "on" || e in t.params)), c.commit(`${j}: ${t.label}`);
+			}), l.commit(`${A}: ${t.label}`));
 		}
 	}));
+	return l.maskId === null ? /* @__PURE__ */ O.createElement(r, { title: A }, h) : h;
 }
 //#endregion
 //#region src/glsl.ts
-function ce(e) {
+function ge(e) {
 	let t = e.toPrecision(10);
 	if (/e/i.test(t)) {
 		let [e, n] = t.split(/e/i);
@@ -275,7 +303,7 @@ function ce(e) {
 	}
 	return t.includes(".") ? t.replace(/0+$/, "").replace(/\.$/, ".0") : `${t}.0`;
 }
-var F = ce, I = 2 ** -10, L = [
+var F = ge, I = 2 ** -10, L = [
 	[
 		.4360747,
 		.3850649,
@@ -292,7 +320,7 @@ var F = ce, I = 2 ** -10, L = [
 		.7141733
 	]
 ];
-function le(e) {
+function _e(e) {
 	let [t, n, r] = e, i = t[0] * (n[1] * r[2] - n[2] * r[1]) - t[1] * (n[0] * r[2] - n[2] * r[0]) + t[2] * (n[0] * r[1] - n[1] * r[0]);
 	return [
 		[
@@ -320,18 +348,18 @@ var R = (e) => `mat3(${[
 	0,
 	1,
 	2
-].map((n) => F(e[n][t]))).join(", ")})`, z = 24389 / 27, ue = 216 / 24389, B = .9642, V = .8249, H = `
+].map((n) => F(e[n][t]))).join(", ")})`, z = 24389 / 27, ve = 216 / 24389, B = .9642, V = .8249, H = `
 float lcCbrt(float v) {
   float r = exp2(log2(v) / 3.0);
   return r - (r * r * r - v) / (3.0 * r * r);
 }
 float lcLabF(float t) {
-  return t > ${F(ue)} ? lcCbrt(t) : (${F(z)} * t + 16.0) / 116.0;
+  return t > ${F(ve)} ? lcCbrt(t) : (${F(z)} * t + 16.0) / 116.0;
 }
 float lcLightness(vec3 rgb) {
   return 116.0 * lcLabF(dot(vec3(${L[1].map(F).join(", ")}), rgb)) - 16.0;
 }
-`, de = `${H}
+`, ye = `${H}
 float lcLabFInv(float f) {
   return f > ${F(6 / 29)} ? f * f * f : (116.0 * f - 16.0) / ${F(z)};
 }
@@ -343,9 +371,9 @@ vec3 lcShiftLightness(vec3 rgb, vec3 result, bool floorAtZero) {
   if (floorAtZero) moved = max(moved, 0.0);
   f += (moved - L) / 116.0;
   vec3 back = vec3(lcLabFInv(f.x), lcLabFInv(f.y), lcLabFInv(f.z));
-  return ${R(le(L))} * (back * vec3(${F(B)}, 1.0, ${F(V)}));
+  return ${R(_e(L))} * (back * vec3(${F(B)}, 1.0, ${F(V)}));
 }
-`, fe = "\nif (llDraws > 0 || blDraws > 0) {\n  if (stageResult != vec3(0.0)) c.rgb = lcShiftLightness(c.rgb, stageResult, blDraws > 0);\n}\n", U = "\nprecision highp int;\n", W = `${H}
+`, be = "\nif (llDraws > 0 || blDraws > 0) {\n  if (stageResult != vec3(0.0)) c.rgb = lcShiftLightness(c.rgb, stageResult, blDraws > 0);\n}\n", U = "\nprecision highp int;\n", W = `${H}
 // 2^e for a normal result; ldexp is GLSL ES 3.10.
 float lcPow2(int e) { return uintBitsToFloat(uint(e + 127) << 23); }
 ivec2 lcFrame() { return ivec2(floor(1.0 / uTexel + 0.5)); }
@@ -391,7 +419,7 @@ vec4 lcHalf4(vec4 v) { return vec4(lcHalf(v.x), lcHalf(v.y), lcHalf(v.z), lcHalf
 	assemble: 2,
 	final: 3,
 	zero: 4
-}, pe = `${U}${G}${W}
+}, xe = `${U}${G}${W}
 // min(max_levels, 31 - clz(min(w, h))): findMSB is GLSL ES 3.10.
 int lcLevelCount(ivec2 frame) {
   int shortest = min(frame.x, frame.y);
@@ -648,7 +676,7 @@ vec4 lcFinal(ivec2 frame, ivec2 q) {
 	build: "c = lcBuild(frame, l, n - base);",
 	assemble: "c = lcAssemble(frame, l, n - base - area, c);",
 	final: "c = lcFinal(frame, q);"
-}, me = `
+}, Se = `
 ivec2 frame = lcFrame();
 ivec2 q = ivec2(gl_FragCoord.xy);
 int kind, l;
@@ -678,7 +706,7 @@ if (kind == ${q.zero}) {
 	blurY: 5,
 	slice: 6,
 	zero: 7
-}, he = `${U}${G}${W}
+}, Ce = `${U}${G}${W}
 // a / b correctly rounded, for positive normal floats: a GPU's division
 // needn't be, and the grid's sizes come out of these at whole numbers.
 float lcDiv(float a, float b) {
@@ -951,7 +979,7 @@ vec4 lcSlice(ivec2 frame, vec4 sigmas, ivec3 size, ivec2 q) {
 	blurX: "c = lcHalf4(lcBlur(frame, size, from, n - from, 0));",
 	blurY: "c = lcHalf4(lcBlur(frame, size, from, n - from, 1));",
 	slice: "c = lcSlice(frame, sigmas, size, q);"
-}, ge = `
+}, we = `
 ivec2 frame = lcFrame();
 ivec2 q = ivec2(gl_FragCoord.xy);
 if (uPassIndex == 0) {
@@ -982,11 +1010,11 @@ if (uPassIndex == 0) {
     }
   }
 }
-`, _e = (e) => b.includes(e), Q = (n) => {
+`, Te = (e) => te.includes(e), Q = (n) => {
 	let r = {
 		key: n,
-		default: E(e, n),
-		label: S[n]
+		default: w(e, n),
+		label: b[n]
 	};
 	return n === "on" ? {
 		...r,
@@ -1002,28 +1030,28 @@ if (uPassIndex == 0) {
 	} : {
 		...r,
 		glslType: "float",
-		range: _e(n) ? { ...t[n] } : {
+		range: Te(n) ? { ...t[n] } : {
 			min: 0,
 			max: 1
 		}
 	};
-}, ve = (e) => ({
+}, Ee = (e) => ({
 	key: e,
 	glslType: "int",
 	default: 0
-}), ye = [
+}), De = [
 	"detail",
 	"highlights",
 	"shadows",
 	"midtone"
-], be = [
+], Oe = [
 	"detail",
 	"coarseness",
 	"contrast"
 ];
-function xe() {
+function ke() {
 	return {
-		id: v,
+		id: _,
 		name: "Local Contrast",
 		phase: "display-adjust",
 		priority: 90,
@@ -1032,33 +1060,33 @@ function xe() {
 			encoding: "linear",
 			primaries: "rec709"
 		},
-		glsl: fe,
-		helpers: de,
+		glsl: be,
+		helpers: ye,
 		uniforms: [
-			...y.map(Q),
-			ve("llDraws"),
-			ve("blDraws")
+			...v.map(Q),
+			Ee("llDraws"),
+			Ee("blDraws")
 		],
 		passes: [{
 			channels: 4,
-			glsl: me,
-			helpers: pe,
+			glsl: Se,
+			helpers: xe,
 			region: Y,
 			iterations: {
 				key: "llDraws",
 				max: h
 			},
-			uniforms: ye.map(Q)
+			uniforms: De.map(Q)
 		}, {
 			channels: 4,
-			glsl: ge,
-			helpers: he,
+			glsl: we,
+			helpers: Ce,
 			region: Y,
 			iterations: {
 				key: "blDraws",
 				max: h
 			},
-			uniforms: be.map(Q)
+			uniforms: Oe.map(Q)
 		}],
 		dormantWhen: {
 			llDraws: 0,
@@ -1069,42 +1097,42 @@ function xe() {
 }
 //#endregion
 //#region src/index.tsx
-var Se = `${_}.panel`, $ = null;
-function Ce() {
-	let e = A.stores.useDevelopStore.getState();
-	e.setDynParams(re()), e.commitEdit(`${j} reset`);
+var Ae = `${g}.panel`, $ = null;
+function je() {
+	let t = k.stores.useDevelopStore.getState();
+	re(C(t.paramBag), e) || (t.setDynParams(ie()), t.commitEdit(`${A} reset`));
 }
-function we(e) {
-	ie(e), e.registerProcessingStage(xe()), e.registerPanel({
-		id: Se,
-		title: j,
-		component: P,
+function Me(e) {
+	ae(e), e.registerProcessingStage(ke()), e.registerPanel({
+		id: Ae,
+		title: A,
+		component: he,
 		defaultDock: {
 			module: "develop",
 			direction: "right",
 			width: 280
 		},
 		modules: ["develop"],
-		onReset: Ce,
+		onReset: je,
 		mask: {
-			component: P,
-			owns: [...y, ...x].map(C)
+			component: he,
+			owns: [...v, ...y].map(x)
 		}
 	}), $?.(), $ = e.stores.useDevelopStore.subscribe((e, t) => {
 		if (e.params.masks !== t.params.masks) for (let n of e.params.masks) {
 			if (t.params.masks.some((e) => e.id === n.id && e.bag === n.bag)) continue;
-			let r = n.bag ? O(n.bag) : null;
+			let r = n.bag ? D(n.bag) : null;
 			r && e.updateMaskBag(n.id, r);
 		}
 		if (e.paramBag === t.paramBag) return;
-		let n = O(e.paramBag);
+		let n = D(e.paramBag);
 		n && e.setDynParams(n);
 	});
 }
-function Te() {
+function Ne() {
 	$?.(), $ = null;
 }
 //#endregion
-export { Se as PANEL_ID, we as activate, Te as deactivate };
+export { Ae as PANEL_ID, Me as activate, Ne as deactivate };
 
 //# sourceMappingURL=index.js.map

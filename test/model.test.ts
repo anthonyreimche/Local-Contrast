@@ -2,6 +2,9 @@
 // laplacian's levels and atlas, the bilateral grid's sizes, and draw counts
 // that cover every frame the passes can be given.
 
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_PARAMS,
@@ -123,6 +126,35 @@ describe("the bilateral grid", () => {
   it("takes 17 draws at the defaults in Develop, 29 given", () => {
     expect(bilateralPlan(4096, 2731, passSigmaS(50, 6000, 4096), 20)?.draws).toBe(17);
     expect(bilateralDraws(50, 20)).toBe(29);
+  });
+
+  it("runs the draws the README quotes: more as Contrast falls, fewer than it is given", () => {
+    const develop = (contrast: number) => bilateralPlan(4096, 2731, passSigmaS(50, 6000, 4096), contrast)?.draws;
+    expect(develop(3)).toBe(66);
+    expect(develop(2)).toBe(94);
+    expect(develop(1)).toBe(94);
+    expect(bilateralDraws(50, 3)).toBe(120);
+    expect(bilateralDraws(50, 1)).toBe(172);
+    expect(bilateralPlan(6000, 4000, 50, 20)?.draws).toBe(25);
+    expect(laplacianLayout(4096, 2731).draws).toBe(20);
+    expect(LL_DRAWS).toBe(28);
+  });
+
+  it("gives the bilateral grid the most draws at Coarseness 100 and Contrast 1, as the README says", () => {
+    let most = 0;
+    for (let coarseness = 3; coarseness <= 100; coarseness++)
+      for (let contrast = 1; contrast <= 100; contrast++) most = Math.max(most, bilateralDraws(coarseness, contrast));
+    expect(most).toBe(302);
+    expect(bilateralDraws(100, 1)).toBe(302);
+    expect(bilateralDraws(100, 5)).toBe(141);
+    expect(bilateralDraws(3, 1)).toBe(94);
+    expect(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "README.md"), "utf8")).toMatch(/302\s+at\s+Coarseness\s+100\s+and\s+Contrast\s+1\b/);
+  });
+
+  it("caps the grid at 50 L* bins, so Contrast 1 runs and renders as Contrast 2", () => {
+    expect(gridSize(4096, 2731, 50, 1)).toEqual(gridSize(4096, 2731, 50, 2));
+    expect(bilateralDraws(50, 1)).toBe(bilateralDraws(50, 2));
+    expect(gridSize(4096, 2731, 50, 3).sizeZ).toBeLessThan(gridSize(4096, 2731, 50, 2).sizeZ);
   });
 });
 

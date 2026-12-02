@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import manifest from "../safelight.json";
 import { PANEL_ID, activate, deactivate } from "../src/index";
@@ -13,6 +16,11 @@ describe("activate", () => {
     expect(rig.panels.map((p) => p.id)).toEqual([PANEL_ID]);
     expect(rig.panels[0].mask?.owns).toEqual(expect.arrayContaining([qualified("on"), qualified("llDraws"), qualified("blDraws")]));
     deactivate();
+  });
+
+  // The panel asks core to build its passes ahead (prewarmStages, 3.2.4).
+  it("needs Safelight 3.2.4", () => {
+    expect(manifest.minAppVersion).toBe("3.2.4");
   });
 
   it("names its contributions under the manifest's id", () => {
@@ -54,5 +62,33 @@ describe("activate", () => {
     expect(rig.params()[qualified("detail")]).toBe(DEFAULT_PARAMS.detail);
     expect(rig.commits).toEqual(["Local Contrast reset"]);
     deactivate();
+  });
+
+  it("makes no undo step and writes nothing when reset on a photo it never touched", () => {
+    const rig = fakeApi({ other: 1 });
+    activate(rig.api);
+    rig.panels[0].onReset?.();
+    expect(rig.params()).toEqual({ other: 1 });
+    expect(rig.commits).toEqual([]);
+    deactivate();
+  });
+
+  it("makes no undo step when reset on a photo already at the defaults", () => {
+    const rig = fakeApi({ [qualified("on")]: false, [qualified("detail")]: DEFAULT_PARAMS.detail, [qualified("llDraws")]: 0 });
+    activate(rig.api);
+    rig.panels[0].onReset?.();
+    expect(rig.commits).toEqual([]);
+    deactivate();
+  });
+});
+
+describe("the README", () => {
+  const readme = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "README.md"), "utf8");
+  const paragraph = (heading: string) => readme.split(/\r?\n\s*\r?\n/).find((p) => p.startsWith(`**${heading}:**`)) ?? "";
+
+  it("tells of a reset at the defaults under its own heading, not under copying", () => {
+    expect(paragraph("Copying settings")).not.toBe("");
+    expect(paragraph("Copying settings")).not.toMatch(/reset/i);
+    expect(paragraph("Resetting")).toMatch(/already\s+at\s+the\s+defaults\s+makes\s+no\s+undo\s+step/);
   });
 });
