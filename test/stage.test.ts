@@ -15,7 +15,7 @@ import {
   glslLiteral,
 } from "../src/glsl";
 import { DEFAULT_PARAMS, MAX_DRAWS, SPLAT_TAPS } from "../src/model";
-import { DRAW_KEYS, EDIT_KEYS, LABELS, STAGE_ID, bagValue } from "../src/params";
+import { DRAW_KEYS, EDIT_KEYS, LABELS, STAGE_ID, bagValue, drawsFor } from "../src/params";
 import { BILATERAL_KEYS, LAPLACIAN_KEYS, PRIORITY, localContrastStage } from "../src/stage";
 import { inlineFetches } from "./support/fetch-budget";
 
@@ -38,7 +38,7 @@ describe("the stage", () => {
     expect(stage.priority).toBe(PRIORITY);
   });
 
-  it("runs one four-channel pass per mode, each for as many draws as the bag says", () => {
+  it("runs one four-channel pass per mode, each for as many draws as the stage works out", () => {
     expect(stage.passes).toHaveLength(2);
     expect(laplacian).toMatchObject({ channels: 4, iterations: { key: "llDraws", max: MAX_DRAWS }, region: REGION_GLSL });
     expect(bilateral).toMatchObject({ channels: 4, iterations: { key: "blDraws", max: MAX_DRAWS }, region: REGION_GLSL });
@@ -47,6 +47,12 @@ describe("the stage", () => {
   it("gives each pass only the keys it reads, so the other mode's sliders rerun nothing", () => {
     expect(laplacian.uniforms?.map((u) => u.key)).toEqual([...LAPLACIAN_KEYS]);
     expect(bilateral.uniforms?.map((u) => u.key)).toEqual([...BILATERAL_KEYS]);
+  });
+
+  it("works its draw counts out on every frame and never stores them, so they are no edit", () => {
+    for (const key of DRAW_KEYS) expect(stage.uniforms.find((u) => u.key === key)).toEqual({ key, glslType: "int", default: 0, derived: true });
+    const values = Object.fromEntries(EDIT_KEYS.map((k) => [k, bagValue({ ...DEFAULT_PARAMS, on: true, mode: "bilateral" }, k)]));
+    expect(stage.deriveUniforms?.(values)).toEqual(drawsFor(values));
   });
 
   it("declares every edit key and the draw counts in the stage's own uniforms, which presets and paste read", () => {

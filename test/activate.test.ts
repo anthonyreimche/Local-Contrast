@@ -4,8 +4,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import manifest from "../safelight.json";
 import { PANEL_ID, activate, deactivate } from "../src/index";
-import { DEFAULT_PARAMS, bilateralDraws, drawCounts } from "../src/model";
-import { EXT_ID, STAGE_ID, qualified } from "../src/params";
+import { DEFAULT_PARAMS } from "../src/model";
+import { DRAW_KEYS, EDIT_KEYS, EXT_ID, STAGE_ID, qualified } from "../src/params";
 import { fakeApi } from "./support/fake-api";
 
 describe("activate", () => {
@@ -14,13 +14,13 @@ describe("activate", () => {
     activate(rig.api);
     expect(rig.stages.map((s) => s.id)).toEqual([STAGE_ID]);
     expect(rig.panels.map((p) => p.id)).toEqual([PANEL_ID]);
-    expect(rig.panels[0].mask?.owns).toEqual(expect.arrayContaining([qualified("on"), qualified("llDraws"), qualified("blDraws")]));
+    expect(rig.panels[0].mask?.owns).toEqual(EDIT_KEYS.map(qualified));
     deactivate();
   });
 
-  // The panel asks core to build its passes ahead (prewarmStages, 3.2.4).
-  it("needs Safelight 3.2.4", () => {
-    expect(manifest.minAppVersion).toBe("3.2.4");
+  // The stage works its draw counts out itself (derived uniforms, 3.2.9).
+  it("needs Safelight 3.2.9", () => {
+    expect(manifest.minAppVersion).toBe("3.2.9");
   });
 
   it("names its contributions under the manifest's id", () => {
@@ -29,29 +29,16 @@ describe("activate", () => {
     expect(STAGE_ID.startsWith(`${manifest.id}.`)).toBe(true);
   });
 
-  it("re-derives the draw counts of a pasted edit", () => {
+  it("writes no draw counts into a pasted edit or a mask's, since the stage works them out", () => {
     const rig = fakeApi();
     activate(rig.api);
     rig.replace({ [qualified("on")]: true, [qualified("mode")]: 0, [qualified("coarseness")]: 20 });
-    expect(rig.params()[qualified("blDraws")]).toBe(bilateralDraws(20, 20));
-    expect(rig.params()[qualified("llDraws")]).toBe(0);
-    deactivate();
-  });
-
-  it("re-derives a mask's", () => {
-    const rig = fakeApi();
-    activate(rig.api);
     rig.setMasks([{ id: "m1", bag: { [qualified("on")]: true, [qualified("detail")]: 1 } }]);
-    expect(rig.maskBag("m1")?.[qualified("llDraws")]).toBe(drawCounts({ ...DEFAULT_PARAMS, on: true, detail: 1 }).llDraws);
+    for (const key of DRAW_KEYS) {
+      expect(rig.params()[qualified(key)]).toBeUndefined();
+      expect(rig.maskBag("m1")?.[qualified(key)]).toBeUndefined();
+    }
     deactivate();
-  });
-
-  it("stops re-deriving once deactivated", () => {
-    const rig = fakeApi();
-    activate(rig.api);
-    deactivate();
-    rig.replace({ [qualified("on")]: true });
-    expect(rig.params()[qualified("llDraws")]).toBeUndefined();
   });
 
   it("resets the photo in one undo step", () => {

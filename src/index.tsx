@@ -9,13 +9,11 @@
 
 import { LocalContrastPanel, TITLE } from "./Panel";
 import { DEFAULT_PARAMS } from "./model";
-import { DRAW_KEYS, EDIT_KEYS, EXT_ID, qualified, readParams, rederivePatch, resetPatch, sameEdit } from "./params";
-import { api, initRuntime, type DevelopView, type Host } from "./rt";
+import { EDIT_KEYS, EXT_ID, qualified, readParams, resetPatch, sameEdit } from "./params";
+import { api, initRuntime, type Host } from "./rt";
 import { localContrastStage } from "./stage";
 
 export const PANEL_ID = `${EXT_ID}.panel`;
-
-let unsubscribe: (() => void) | null = null;
 
 /** A photo already at the defaults, touched or not, makes no undo step. */
 function reset(): void {
@@ -35,28 +33,9 @@ export function activate(host: Host): void {
     defaultDock: { module: "develop", direction: "right", width: 280 },
     modules: ["develop"],
     onReset: reset,
-    mask: { component: LocalContrastPanel, owns: [...EDIT_KEYS, ...DRAW_KEYS].map(qualified) },
-  });
-
-  unsubscribe?.();
-  // A bag whose draw counts disagree with its edit (a preset or paste that
-  // carried only some keys) is re-derived live, the photo's and each mask's.
-  unsubscribe = host.stores.useDevelopStore.subscribe((state: DevelopView, prev: DevelopView) => {
-    if (state.params.masks !== prev.params.masks) {
-      for (const mask of state.params.masks) {
-        if (prev.params.masks.some((m) => m.id === mask.id && m.bag === mask.bag)) continue;
-        const patch = mask.bag ? rederivePatch(mask.bag) : null;
-        if (patch) state.updateMaskBag(mask.id, patch);
-      }
-    }
-    if (state.paramBag === prev.paramBag) return;
-    const patch = rederivePatch(state.paramBag);
-    if (patch) state.setDynParams(patch);
+    mask: { component: LocalContrastPanel, owns: EDIT_KEYS.map(qualified) },
   });
 }
 
 /** The host sweeps the stage and the panel after every deactivate. */
-export function deactivate(): void {
-  unsubscribe?.();
-  unsubscribe = null;
-}
+export function deactivate(): void {}

@@ -6,7 +6,7 @@
 
 import { BL_GLSL, BL_HELPERS, INLINE_GLSL, INLINE_HELPERS, LL_GLSL, LL_HELPERS, REGION_GLSL } from "./glsl";
 import { DEFAULT_PARAMS, MAX_DRAWS, RANGES } from "./model";
-import { EDIT_KEYS, LABELS, NUMERIC_KEYS, STAGE_ID, bagValue, type DrawKey, type EditKey } from "./params";
+import { EDIT_KEYS, LABELS, NUMERIC_KEYS, STAGE_ID, bagValue, drawsFor, type DrawKey, type EditKey } from "./params";
 import type { ProcessingStageContribution, UniformDeclaration } from "./safelight";
 
 /** Ahead of the display phase's colour tools at the default 100. */
@@ -21,7 +21,7 @@ const edit = (key: EditKey): UniformDeclaration => {
   return { ...base, glslType: "float", range: isNumeric(key) ? { ...RANGES[key] } : { min: 0, max: 1 } };
 };
 
-const draws = (key: DrawKey): UniformDeclaration => ({ key, glslType: "int", default: 0 });
+const draws = (key: DrawKey): UniformDeclaration => ({ key, glslType: "int", default: 0, derived: true });
 
 /** What each pass reads: changing one of these reruns that pass. */
 export const LAPLACIAN_KEYS: readonly EditKey[] = ["detail", "highlights", "shadows", "midtone"];
@@ -56,6 +56,7 @@ export function localContrastStage(): ProcessingStageContribution {
         uniforms: BILATERAL_KEYS.map(edit),
       },
     ],
+    deriveUniforms: (values) => ({ ...drawsFor(values) }),
     dormantWhen: { llDraws: 0, blDraws: 0 },
     mask: { maskable: true },
   };

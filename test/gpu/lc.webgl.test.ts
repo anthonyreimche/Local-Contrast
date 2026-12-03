@@ -1,8 +1,8 @@
 // The stage on the real renderer. Run via `npm run test:gpu` (run.cjs copies
 // this file into a SafeLight checkout and runs it under its headless
 // Chromium + SwiftShader rig). What the CPU suite cannot check:
-//  • both passes compile with the host's namespacing and run the bag's draw
-//    counts, idle draws first;
+//  • both passes compile with the host's namespacing and run the draw counts
+//    the stage works out, idle draws first;
 //  • an untouched photo, and a switched-off edit, leave the frame as it was;
 //  • on half-float targets, the local laplacian's atlas and the bilateral
 //    grid land on darktable's result, here the CPU transcription
@@ -11,7 +11,7 @@
 //  • a frame too small for the atlas renders unchanged.
 
 import { describe, expect, it } from "vitest";
-import { DEFAULT_PARAMS, bilateralPlan, darktableParams, type Params } from "@lc/model";
+import { DEFAULT_PARAMS, bilateralPlan, darktableParams, drawCounts, type Params } from "@lc/model";
 import { bagPatch, qualified, resetPatch } from "@lc/params";
 import { localContrastStage } from "@lc/stage";
 import { localContrast, rgbToLab } from "@lc-test/reference/dtref";
@@ -19,6 +19,7 @@ import { bilateralModel } from "@lc-test/reference/gpumodel";
 import { scenePixel } from "@lc-test/support/scene";
 import { CURRENT_PROCESS_VERSION } from "@/catalog/process-version";
 import type { ProcessingStageContribution } from "@/extensions/types";
+import { derivedUniformEntries } from "@/rendering/stage-derived-uniforms";
 import { OPEN_PROBE, builtinStages, floatImage, identityParams, withRenderer } from "@/rendering/webgl/webgl.test-support";
 
 const W = 320;
@@ -49,8 +50,10 @@ function render(
   withRenderer({ stages: [...builtinStages(), ...stages], pipeline: OPEN_PROBE }, (renderer) => {
     renderer.setImage(sceneOf(w, h));
     renderer.setParams(identityParams({ processVersion: CURRENT_PROCESS_VERSION }));
+    // The draw counts the stage works out, as the app adds them to a frame's
+    // bag; a count a case sets itself overrides its own.
     for (const [name, bag] of Object.entries(bags)) {
-      renderer.setContributedParams(bag);
+      renderer.setContributedParams({ ...derivedUniformEntries(stages, [], bag), ...bag });
       const frame = renderer.readFloatFrame("pre-output", Infinity, AS_DRAWN);
       if (!frame) throw new Error(`no frame for ${name}`);
       frames[name] = frame.data;
@@ -134,7 +137,7 @@ describe("Local Contrast on the GPU", () => {
     const p = full({ mode: "bilateral", coarseness: 8, contrast: 10, detail: 1 });
     const q = darktableParams(p);
     const exact = bilateralPlan(W, H, q.sigmaS, q.sigmaR)!.draws;
-    expect(exact).toBeLessThan(Number(bagPatch(p)[qualified("blDraws")]));
+    expect(exact).toBeLessThan(drawCounts(p).blDraws);
     const fewer = render({ fewer: { ...bagPatch(p), [qualified("blDraws")]: exact } }).fewer;
     let worst = 0;
     for (let i = 0; i < fewer.length; i++) worst = Math.max(worst, Math.abs(fewer[i] - frames["bilateral coarseness 8, contrast 10, detail 200%"][i]));

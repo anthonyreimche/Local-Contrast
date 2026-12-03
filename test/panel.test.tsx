@@ -4,7 +4,6 @@
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { activate, deactivate } from "../src/index";
-import { LL_DRAWS, bilateralDraws } from "../src/model";
 import { LocalContrastPanel } from "../src/Panel";
 import { EDIT_KEYS, qualified } from "../src/params";
 import { React } from "../src/rt";
@@ -110,20 +109,20 @@ describe("the panel", () => {
     expect(rig.params()[qualified("detail")]).toBe(-0.57);
   });
 
-  it("switches on in one undo step, and only then draws", () => {
+  it("switches on in one undo step, writing no draw count", () => {
     const { rig, toggle } = setup();
     expect(rig.params()[qualified("llDraws")]).toBeUndefined();
     act(() => void fireEvent.click(toggle()));
     expect(rig.params()[qualified("on")]).toBe(true);
-    expect(rig.params()[qualified("llDraws")]).toBe(LL_DRAWS);
+    expect(rig.params()[qualified("llDraws")]).toBeUndefined();
     expect(rig.commits).toEqual(["Local Contrast: on"]);
   });
 
-  it("writes darktable's value and the draw counts as a slider moves, and one undo step on release", () => {
+  it("writes darktable's value as a slider moves, and one undo step on release", () => {
     const { rig, slider } = setup({ [qualified("on")]: true });
     act(() => slider("Detail").onChange(300));
     expect(rig.params()[qualified("detail")]).toBe(2);
-    expect(rig.params()[qualified("llDraws")]).toBe(LL_DRAWS);
+    expect(rig.params()[qualified("llDraws")]).toBeUndefined();
     act(() => slider("Highlights").onChange(150));
     expect(rig.params()[qualified("highlights")]).toBe(1.5);
     act(() => slider("Highlights").onCommit?.());
@@ -135,25 +134,24 @@ describe("the panel", () => {
     act(() => slider("Detail").onChange(300));
     expect(rig.params()[qualified("on")]).toBe(true);
     expect(rig.params()[qualified("detail")]).toBe(2);
-    expect(rig.params()[qualified("llDraws")]).toBe(LL_DRAWS);
+    expect(rig.params()[qualified("llDraws")]).toBeUndefined();
   });
 
   it("switches on when the mode changes while off", () => {
     const { rig, button } = setup();
     act(() => void fireEvent.click(button("Bilateral")));
     expect(rig.params()[qualified("on")]).toBe(true);
-    expect(rig.params()[qualified("blDraws")]).toBe(bilateralDraws(50, 20));
   });
 
-  it("switches to the bilateral grid's sliders and its draws, keeping the other mode's values", () => {
+  it("switches to the bilateral grid's sliders, keeping the other mode's values", () => {
     const { rig, labels, button, slider } = setup({ [qualified("on")]: true, [qualified("highlights")]: 1.2 });
     act(() => void fireEvent.click(button("Bilateral")));
     expect(labels()).toEqual(["Detail", "Coarseness", "Contrast"]);
     expect(slider("Coarseness")).toMatchObject({ value: 50, min: 3, max: 100, step: 1 });
     expect(slider("Contrast")).toMatchObject({ value: 20, min: 1, max: 100 });
-    expect(rig.params()).toMatchObject({ [qualified("mode")]: 0, [qualified("llDraws")]: 0, [qualified("blDraws")]: bilateralDraws(50, 20) });
+    expect(rig.params()[qualified("mode")]).toBe(0);
     act(() => slider("Contrast").onChange(5));
-    expect(rig.params()[qualified("blDraws")]).toBe(bilateralDraws(50, 5));
+    expect(rig.params()[qualified("contrast")]).toBe(5);
     act(() => void fireEvent.click(button("Laplacian")));
     expect(slider("Highlights").value).toBe(120);
     expect(rig.commits).toEqual(["Local Contrast: mode", "Local Contrast: mode"]);
@@ -170,7 +168,6 @@ describe("the panel", () => {
       [qualified("shadows")]: 0,
       [qualified("midtone")]: 0.25,
       [qualified("coarseness")]: 10,
-      [qualified("llDraws")]: LL_DRAWS,
     });
     expect(slider("Detail").value).toBe(200);
     expect(rig.commits).toEqual(["Local Contrast: HDR local tone mapping"]);
@@ -233,7 +230,7 @@ describe("the panel", () => {
     reset("Highlights");
     expect(rig.params()[qualified("highlights")]).toBe(0.5);
     expect(rig.params()[qualified("on")]).toBe(false);
-    expect(rig.params()[qualified("llDraws")]).toBe(0);
+    expect(rig.params()[qualified("llDraws")]).toBeUndefined();
     expect(rig.commits).toEqual(["Local Contrast: highlights"]);
   });
 

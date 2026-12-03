@@ -1,14 +1,14 @@
 // The bag contract: the edit under the stage's qualified keys, darktable's
-// mode enum, and draw counts that follow the edit.
+// mode enum, and the draw counts the stage works out from it.
 
 import { describe, expect, it } from "vitest";
-import { DEFAULT_PARAMS, LL_DRAWS, bilateralDraws } from "../src/model";
-import { DRAW_KEYS, EDIT_KEYS, STAGE_ID, bagPatch, qualified, readParams, rederivePatch, resetPatch, sameEdit } from "../src/params";
+import { DEFAULT_PARAMS, LL_DRAWS, bilateralDraws, type Params } from "../src/model";
+import { EDIT_KEYS, STAGE_ID, bagPatch, bagValue, drawsFor, qualified, readParams, resetPatch, sameEdit } from "../src/params";
 
 describe("the bag", () => {
   it("keys every value under the stage", () => {
     expect(qualified("detail")).toBe(`${STAGE_ID}.detail`);
-    expect(Object.keys(resetPatch()).sort()).toEqual([...EDIT_KEYS, ...DRAW_KEYS].map(qualified).sort());
+    expect(Object.keys(resetPatch()).sort()).toEqual(EDIT_KEYS.map(qualified).sort());
   });
 
   it("reads darktable's defaults from an empty bag, switched off", () => {
@@ -27,12 +27,13 @@ describe("the bag", () => {
     expect(p).toMatchObject({ detail: 4, midtone: 0.001, coarseness: 50, on: true });
   });
 
-  it("draws nothing while off, and only the mode in use while on", () => {
-    expect(resetPatch()).toMatchObject({ [qualified("llDraws")]: 0, [qualified("blDraws")]: 0 });
-    const ll = bagPatch({ ...DEFAULT_PARAMS, on: true });
-    expect(ll).toMatchObject({ [qualified("llDraws")]: LL_DRAWS, [qualified("blDraws")]: 0 });
-    const bl = bagPatch({ ...DEFAULT_PARAMS, on: true, mode: "bilateral", coarseness: 30, contrast: 5 });
-    expect(bl).toMatchObject({ [qualified("llDraws")]: 0, [qualified("blDraws")]: bilateralDraws(30, 5) });
+  it("draws nothing while off, and only the mode in use while on, from the stage's uniform values", () => {
+    const values = (p: Params) => Object.fromEntries(EDIT_KEYS.map((k) => [k, bagValue(p, k)]));
+    expect(drawsFor(values(DEFAULT_PARAMS))).toEqual({ llDraws: 0, blDraws: 0 });
+    expect(drawsFor(values({ ...DEFAULT_PARAMS, on: true }))).toEqual({ llDraws: LL_DRAWS, blDraws: 0 });
+    const bl = { ...DEFAULT_PARAMS, on: true, mode: "bilateral" as const, coarseness: 30, contrast: 5 };
+    expect(drawsFor(values(bl))).toEqual({ llDraws: 0, blDraws: bilateralDraws(30, 5) });
+    expect(drawsFor({ ...values(bl), coarseness: 900 })).toEqual({ llDraws: 0, blDraws: bilateralDraws(100, 5) });
   });
 
   it("compares edits as the bag holds them", () => {
@@ -41,10 +42,7 @@ describe("the bag", () => {
     expect(sameEdit({ ...DEFAULT_PARAMS, mode: "bilateral" }, DEFAULT_PARAMS)).toBe(false);
   });
 
-  it("re-derives draw counts a paste left behind, and only then", () => {
-    const pasted = { [qualified("on")]: true, [qualified("mode")]: 0, [qualified("contrast")]: 10 };
-    expect(rederivePatch(pasted)).toEqual({ [qualified("llDraws")]: 0, [qualified("blDraws")]: bilateralDraws(50, 10) });
-    expect(rederivePatch({ ...pasted, ...rederivePatch(pasted) })).toBeNull();
-    expect(rederivePatch({ "other.stage.key": 1 })).toBeNull();
+  it("writes the edit and nothing the stage works out", () => {
+    expect(Object.keys(bagPatch({ ...DEFAULT_PARAMS, on: true, mode: "bilateral" })).sort()).toEqual(EDIT_KEYS.map(qualified).sort());
   });
 });

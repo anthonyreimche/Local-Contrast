@@ -1,11 +1,13 @@
 // The param-bag contract. The edit is darktable's local contrast with each
 // mode's sliders kept apart, under the stage's qualified keys: the switch as a
 // boolean, the mode as darktable's enum (1 local laplacian, 0 bilateral grid)
-// and the rest as darktable's numbers. Two derived keys are the passes' draw
-// counts: 0 for the mode not in use and while the module is off, so an
-// untouched photo never runs either pass.
+// and the rest as darktable's numbers. The passes' draw counts are no part of
+// it: the stage works them out on every frame (drawsFor), 0 for the mode not
+// in use and while the module is off, so an untouched photo never runs either
+// pass.
 
-import { DEFAULT_PARAMS, RANGES, drawCounts, type Mode, type NumericKey, type Params } from "./model";
+import { DEFAULT_PARAMS, RANGES, drawCounts, type DrawCounts, type Mode, type NumericKey, type Params } from "./model";
+import type { UniformValue } from "./safelight";
 
 export const EXT_ID = "local-contrast";
 export const STAGE_ID = `${EXT_ID}.lightness`;
@@ -39,19 +41,28 @@ const finite = (v: unknown): v is number => typeof v === "number" && Number.isFi
 /** darktable's enum for a mode, as the bag keeps it. */
 export const modeValue = (mode: Mode): number => (mode === "laplacian" ? 1 : 0);
 
-/** `bag` is the host's untyped per-photo bag; a missing or non-finite value reads as the default. */
-export function readParams(bag: Bag): Params {
+function readWith(value: (key: EditKey) => unknown): Params {
   const out: Params = { ...DEFAULT_PARAMS };
-  const on = bag[qualified("on")];
+  const on = value("on");
   if (typeof on === "boolean") out.on = on;
   else if (finite(on)) out.on = on >= 0.5;
-  const mode = bag[qualified("mode")];
+  const mode = value("mode");
   if (finite(mode)) out.mode = mode >= 0.5 ? "laplacian" : "bilateral";
   for (const key of NUMERIC_KEYS) {
-    const v = bag[qualified(key)];
+    const v = value(key);
     if (finite(v)) out[key] = Math.min(Math.max(v, RANGES[key].min), RANGES[key].max);
   }
   return out;
+}
+
+/** `bag` is the host's untyped per-photo bag; a missing or non-finite value reads as the default. */
+export function readParams(bag: Bag): Params {
+  return readWith((key) => bag[qualified(key)]);
+}
+
+/** The draw counts a frame takes for the stage's other uniform values, by key. */
+export function drawsFor(values: Readonly<Record<string, UniformValue>>): DrawCounts {
+  return drawCounts(readWith((key) => values[key]));
 }
 
 /** A param as the bag holds it. */
@@ -61,28 +72,16 @@ export function bagValue(p: Params, key: EditKey): number | boolean {
   return p[key];
 }
 
-function drawsPatch(p: Params): Patch {
-  const counts = drawCounts(p);
-  return { [qualified("llDraws")]: counts.llDraws, [qualified("blDraws")]: counts.blDraws };
-}
-
-/** The edit and its draw counts: what every change writes, since Paste
- *  Settings merges the copied keys over the target's and a key left out would
- *  keep the target's value. */
+/** The whole edit: what every change writes, since Paste Settings merges the
+ *  copied keys over the target's and a key left out would keep the target's
+ *  value. */
 export function bagPatch(p: Params): Patch {
   const out: Patch = {};
   for (const key of EDIT_KEYS) out[qualified(key)] = bagValue(p, key);
-  return { ...out, ...drawsPatch(p) };
+  return out;
 }
 
 /** The same edit, as the bag would hold each. */
 export const sameEdit = (a: Params, b: Params): boolean => EDIT_KEYS.every((key) => bagValue(a, key) === bagValue(b, key));
-
-/** The draw counts the bag's edit needs, when the bag holds others. */
-export function rederivePatch(bag: Bag): Patch | null {
-  if (![...EDIT_KEYS, ...DRAW_KEYS].some((key) => qualified(key) in bag)) return null;
-  const want = drawsPatch(readParams(bag));
-  return DRAW_KEYS.every((key) => bag[qualified(key)] === want[qualified(key)]) ? null : want;
-}
 
 export const resetPatch = (): Patch => bagPatch(DEFAULT_PARAMS);
