@@ -7,7 +7,7 @@
 // pass.
 
 import { DEFAULT_PARAMS, RANGES, drawCounts, type DrawCounts, type Mode, type NumericKey, type Params } from "./model";
-import type { UniformValue } from "./safelight";
+import type { ParamDisplay, UniformValue } from "./safelight";
 
 export const EXT_ID = "local-contrast";
 export const STAGE_ID = `${EXT_ID}.lightness`;
@@ -30,6 +30,48 @@ export const LABELS: Record<EditKey, string> = {
   coarseness: "Coarseness",
   contrast: "Contrast",
 };
+
+interface Display {
+  /** Shown value per stored unit, and the shown value of a stored 0. */
+  factor: number;
+  offset: number;
+  step: number;
+}
+
+/** How the panel's sliders show each value, which the stage's uniforms tell
+ *  other tools (History, shortcut readouts, slu). */
+export const DISPLAY: Record<NumericKey, Display> = {
+  detail: { factor: 100, offset: 100, step: 1 },
+  highlights: { factor: 100, offset: 0, step: 1 },
+  shadows: { factor: 100, offset: 0, step: 1 },
+  midtone: { factor: 100, offset: 0, step: 0.1 },
+  coarseness: { factor: 1, offset: 0, step: 1 },
+  contrast: { factor: 1, offset: 0, step: 1 },
+};
+
+const decimalsOf = (n: number): number => (String(n).split(".")[1] ?? "").length;
+
+/** A shown value on its slider's step, without float error. */
+export const onStep = (key: NumericKey, v: number): number => {
+  const { step } = DISPLAY[key];
+  return Number((Math.round(v / step) * step).toFixed(decimalsOf(step)));
+};
+export const shown = (key: NumericKey, v: number): number => onStep(key, v * DISPLAY[key].factor + DISPLAY[key].offset);
+/** The stored value of a shown value on its step, without the division's float error. */
+export const stored = (key: NumericKey, v: number): number => {
+  const { factor, offset, step } = DISPLAY[key];
+  return Number(((v - offset) / factor).toFixed(decimalsOf(step) + Math.round(Math.log10(factor))));
+};
+
+/** DISPLAY as a uniform declares it, leaving out what core defaults to. */
+export function uniformDisplay(key: NumericKey): ParamDisplay {
+  const { factor, offset, step } = DISPLAY[key];
+  return {
+    ...(factor !== 1 && { scale: factor }),
+    ...(offset !== 0 && { offset }),
+    decimals: decimalsOf(step),
+  };
+}
 
 export const qualified = (key: EditKey | DrawKey): string => `${STAGE_ID}.${key}`;
 

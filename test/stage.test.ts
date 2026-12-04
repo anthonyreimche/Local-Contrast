@@ -14,8 +14,8 @@ import {
   REGION_GLSL,
   glslLiteral,
 } from "../src/glsl";
-import { DEFAULT_PARAMS, MAX_DRAWS, SPLAT_TAPS } from "../src/model";
-import { DRAW_KEYS, EDIT_KEYS, LABELS, STAGE_ID, bagValue, drawsFor } from "../src/params";
+import { DEFAULT_PARAMS, MAX_DRAWS, RANGES, SPLAT_TAPS } from "../src/model";
+import { DRAW_KEYS, EDIT_KEYS, LABELS, NUMERIC_KEYS, STAGE_ID, bagValue, drawsFor, shown } from "../src/params";
 import { BILATERAL_KEYS, LAPLACIAN_KEYS, PRIORITY, localContrastStage } from "../src/stage";
 import { inlineFetches } from "./support/fetch-budget";
 
@@ -62,6 +62,27 @@ describe("the stage", () => {
     for (const u of stage.uniforms) {
       const key = EDIT_KEYS.find((k) => k === u.key);
       expect(u.default).toBe(key ? bagValue(DEFAULT_PARAMS, key) : 0);
+    }
+  });
+
+  it("tells History, shortcut readouts and slu how its sliders show each value", () => {
+    const display = Object.fromEntries(stage.uniforms.filter((u) => u.display).map((u) => [u.key, u.display]));
+    expect(display).toEqual({
+      detail: { scale: 100, offset: 100, decimals: 0 },
+      highlights: { scale: 100, decimals: 0 },
+      shadows: { scale: 100, decimals: 0 },
+      midtone: { scale: 100, decimals: 1 },
+      coarseness: { decimals: 0 },
+      contrast: { decimals: 0 },
+    });
+  });
+
+  it("maps a stored value for other tools as its slider shows it", () => {
+    for (const key of NUMERIC_KEYS) {
+      const { scale = 1, offset = 0, decimals = 0 } = stage.uniforms.find((u) => u.key === key)?.display ?? {};
+      for (const v of [RANGES[key].min, DEFAULT_PARAMS[key], RANGES[key].max]) {
+        expect(Number((v * scale + offset).toFixed(decimals))).toBe(shown(key, v));
+      }
     }
   });
 

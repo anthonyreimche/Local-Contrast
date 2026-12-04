@@ -24,40 +24,10 @@
 // Develop falls idle with a photo the panel asks core to build it ahead.
 
 import { DEFAULT_PARAMS, PRESETS, RANGES, type Mode, type NumericKey, type Params } from "./model";
-import { LABELS, bagPatch, readParams } from "./params";
+import { DISPLAY, LABELS, bagPatch, onStep, readParams, shown, stored } from "./params";
 import { React, api } from "./rt";
 
 export const TITLE = "Local Contrast";
-
-interface Display {
-  /** Shown value per stored unit, and the shown value of a stored 0. */
-  factor: number;
-  offset: number;
-  step: number;
-}
-
-const DISPLAY: Record<NumericKey, Display> = {
-  detail: { factor: 100, offset: 100, step: 1 },
-  highlights: { factor: 100, offset: 0, step: 1 },
-  shadows: { factor: 100, offset: 0, step: 1 },
-  midtone: { factor: 100, offset: 0, step: 0.1 },
-  coarseness: { factor: 1, offset: 0, step: 1 },
-  contrast: { factor: 1, offset: 0, step: 1 },
-};
-
-const decimalsOf = (n: number): number => (String(n).split(".")[1] ?? "").length;
-
-/** A shown value on its slider's step, without float error. */
-const onStep = (key: NumericKey, v: number): number => {
-  const { step } = DISPLAY[key];
-  return Number((Math.round(v / step) * step).toFixed(decimalsOf(step)));
-};
-export const shown = (key: NumericKey, v: number): number => onStep(key, v * DISPLAY[key].factor + DISPLAY[key].offset);
-/** The stored value of a shown value on its step, without the division's float error. */
-export const stored = (key: NumericKey, v: number): number => {
-  const { factor, offset, step } = DISPLAY[key];
-  return Number(((v - offset) / factor).toFixed(decimalsOf(step) + Math.round(Math.log10(factor))));
-};
 
 const MODES: { value: Mode; label: string; title: string }[] = [
   { value: "laplacian", label: "Laplacian", title: "Local laplacian: works on detail of every size and keeps edges free of halos." },
