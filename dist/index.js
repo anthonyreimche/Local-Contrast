@@ -55,16 +55,16 @@ var e = {
 	}
 }], r = Math.fround, i = (e) => r(r(e + .5) / 6), a = 3e3, o = 1.25, s = (e) => Math.floor(e + .5);
 function c(e, t, n, i) {
-	let o = r(n) < .5 ? .5 : r(n), c = (e, t, n) => Math.min(Math.max(e, t), n), l = c(s(r(e / o)), 4, a), u = c(s(r(t / o)), 4, a), d = c(s(r(100 / r(i))), 4, 50), f = Math.max(r(t / u), r(e / l)), p = r(100 / d), m = r(1 / f), h = r(1 / p), ee = Math.ceil(r(e * m)) + 1, g = Math.ceil(r(t * m)) + 1, _ = Math.ceil(r(100 * h)) + 1;
+	let o = r(n) < .5 ? .5 : r(n), c = (e, t, n) => Math.min(Math.max(e, t), n), l = c(s(r(e / o)), 4, a), u = c(s(r(t / o)), 4, a), d = c(s(r(100 / r(i))), 4, 50), f = Math.max(r(t / u), r(e / l)), p = r(100 / d), m = r(1 / f), h = r(1 / p), g = Math.ceil(r(e * m)) + 1, _ = Math.ceil(r(t * m)) + 1, v = Math.ceil(r(100 * h)) + 1;
 	return {
 		sigmaS: f,
 		sigmaR: p,
 		invS: m,
 		invR: h,
-		sizeX: ee,
-		sizeY: g,
-		sizeZ: _,
-		quads: Math.ceil(_ / 4)
+		sizeX: g,
+		sizeY: _,
+		sizeZ: v,
+		quads: Math.ceil(v / 4)
 	};
 }
 var l = (e) => Math.floor(2 * e) + 4, u = (e) => Math.ceil(l(e) / 24), d = (e, t) => 1 + e * (2 * t + 1) + 2, f = (e) => c(4096, 4096, 50, e).quads, p = (e) => Math.max(1.25 * e, 24);
@@ -72,7 +72,7 @@ function m(e, t) {
 	return d(f(t), u(p(e)));
 }
 var h = 1024;
-function ee(e) {
+function g(e) {
 	return e.on ? e.mode === "laplacian" ? {
 		llDraws: 28,
 		blDraws: 0
@@ -86,7 +86,7 @@ function ee(e) {
 }
 //#endregion
 //#region src/params.ts
-var g = "local-contrast", _ = `${g}.lightness`, v = [
+var _ = "local-contrast", v = `${_}.lightness`, y = [
 	"on",
 	"mode",
 	"detail",
@@ -95,7 +95,7 @@ var g = "local-contrast", _ = `${g}.lightness`, v = [
 	"midtone",
 	"coarseness",
 	"contrast"
-], y = [
+], ee = [
 	"detail",
 	"highlights",
 	"shadows",
@@ -157,13 +157,13 @@ function ne(e) {
 		decimals: S(r)
 	};
 }
-var T = (e) => `${_}.${e}`, E = (e) => typeof e == "number" && Number.isFinite(e), re = (e) => +(e === "laplacian");
+var T = (e) => `${v}.${e}`, E = (e) => typeof e == "number" && Number.isFinite(e), re = (e) => +(e === "laplacian");
 function ie(n) {
 	let r = { ...e }, i = n("on");
 	typeof i == "boolean" ? r.on = i : E(i) && (r.on = i >= .5);
 	let a = n("mode");
 	E(a) && (r.mode = a >= .5 ? "laplacian" : "bilateral");
-	for (let e of y) {
+	for (let e of ee) {
 		let i = n(e);
 		E(i) && (r[e] = Math.min(Math.max(i, t[e].min), t[e].max));
 	}
@@ -173,17 +173,17 @@ function D(e) {
 	return ie((t) => e[T(t)]);
 }
 function ae(e) {
-	return ee(ie((t) => e[t]));
+	return g(ie((t) => e[t]));
 }
 function O(e, t) {
 	return t === "on" ? e.on : t === "mode" ? re(e.mode) : e[t];
 }
 function k(e) {
 	let t = {};
-	for (let n of v) t[T(n)] = O(e, n);
+	for (let n of y) t[T(n)] = O(e, n);
 	return t;
 }
-var oe = (e, t) => v.every((n) => O(e, n) === O(t, n)), se = () => k(e), A, j;
+var oe = (e, t) => y.every((n) => O(e, n) === O(t, n)), se = () => k(e), A, j;
 function ce(e) {
 	j = e, A = e.react;
 }
@@ -204,16 +204,7 @@ var M = "Local Contrast", le = [{
 	midtone: "Midtone range: how wide a band of tones counts as midtones. Lower compresses more of the tonal range; higher gives detail a stronger boost.",
 	coarseness: "The size of the detail it works on, in pixels of the full photo.",
 	contrast: "The L* difference that counts as an edge, not overall contrast. Lower keeps finer edges and takes longer to render, down to 2; 1 renders as 2."
-}, N = (e, t) => Math.abs(e - t) < 1e-9, P = 2e3;
-function de(e) {
-	if (typeof requestIdleCallback == "function") {
-		let t = requestIdleCallback(e, { timeout: P });
-		return () => cancelIdleCallback(t);
-	}
-	let t = setTimeout(e, P);
-	return () => clearTimeout(t);
-}
-var fe = (e) => j.stores.useDevelopStore.subscribe(e), pe = () => j.stores.useDevelopStore.getState().photoId, me = {
+}, de = (e, t) => Math.abs(e - t) < 1e-9, fe = {
 	laplacian: [
 		"highlights",
 		"shadows",
@@ -221,59 +212,42 @@ var fe = (e) => j.stores.useDevelopStore.subscribe(e), pe = () => j.stores.useDe
 	],
 	bilateral: ["coarseness", "contrast"]
 };
-function F() {
-	let { Panel: r, Slider: i } = j.components, { Select: a, SegmentedControl: o, Stack: s, Toggle: c } = j.ui, l = j.develop.useParamScope(), u = D(l.getParams()), d = A.useRef(!1), f = A.useSyncExternalStore(fe, pe);
-	A.useEffect(() => {
-		if (f && !u.on) return de(() => j.develop.prewarmStages());
-	}, [f, u.on]);
-	let p = (e) => l.setParams(k(e)), m = (n) => {
+function N() {
+	let { Panel: r, Slider: i } = j.components, { Select: a, SegmentedControl: o, Stack: s } = j.ui, c = j.develop.useParamScope(), l = D(c.getParams()), u = A.useRef(!1), d = (e) => c.setParams(k(e)), f = (n) => {
 		let r = t[n];
 		return /* @__PURE__ */ A.createElement("div", {
 			key: n,
 			title: ue[n]
 		}, /* @__PURE__ */ A.createElement(i, {
 			label: b[n],
-			value: w(n, u[n]),
+			value: w(n, l[n]),
 			min: w(n, r.min),
 			max: w(n, r.max),
 			step: x[n].step,
 			defaultValue: w(n, e[n]),
-			onChange: (t) => {
-				let i = D(l.getParams()), a = Math.min(Math.max(te(n, C(n, t)), r.min), r.max);
-				if (N(a, i[n])) return;
-				let o = i.on || !N(a, e[n]);
-				p({
-					...i,
-					[n]: a,
-					on: o
-				}), d.current = !0;
+			onChange: (e) => {
+				let t = D(c.getParams()), i = Math.min(Math.max(te(n, C(n, e)), r.min), r.max);
+				de(i, t[n]) || (d({
+					...t,
+					[n]: i
+				}), u.current = !0);
 			},
 			onCommit: () => {
-				d.current && (d.current = !1, l.commit(`${M}: ${b[n].toLowerCase()}`));
+				u.current && (u.current = !1, c.commit(`${M}: ${b[n].toLowerCase()}`));
 			}
 		}));
-	}, h = /* @__PURE__ */ A.createElement(s, { gap: 6 }, /* @__PURE__ */ A.createElement(c, {
-		checked: u.on,
-		label: b.on,
-		onChange: (e) => {
-			p({
-				...D(l.getParams()),
-				on: e
-			}), l.commit(`${M}: ${e ? "on" : "off"}`);
-		}
-	}), /* @__PURE__ */ A.createElement(o, {
+	}, p = /* @__PURE__ */ A.createElement(s, { gap: 6 }, /* @__PURE__ */ A.createElement(o, {
 		size: "sm",
-		value: u.mode,
+		value: l.mode,
 		options: le,
 		onChange: (e) => {
-			let t = e === "bilateral" ? "bilateral" : "laplacian", n = D(l.getParams());
-			t !== n.mode && (p({
+			let t = e === "bilateral" ? "bilateral" : "laplacian", n = D(c.getParams());
+			t !== n.mode && (d({
 				...n,
-				mode: t,
-				on: !0
-			}), l.commit(`${M}: ${b.mode.toLowerCase()}`));
+				mode: t
+			}), c.commit(`${M}: ${b.mode.toLowerCase()}`));
 		}
-	}), /* @__PURE__ */ A.createElement(s, { gap: 2 }, m("detail"), me[u.mode].map(m)), /* @__PURE__ */ A.createElement(a, {
+	}), /* @__PURE__ */ A.createElement(s, { gap: 2 }, f("detail"), fe[l.mode].map(f)), /* @__PURE__ */ A.createElement(a, {
 		value: "",
 		placeholder: "Presets",
 		ariaLabel: `${M} presets`,
@@ -283,14 +257,38 @@ function F() {
 		})),
 		onChange: (e) => {
 			let t = n.find((t) => t.id === e);
-			t && (p({
-				...D(l.getParams()),
-				...t.params,
-				on: !0
-			}), l.commit(`${M}: ${t.label}`));
+			t && (d({
+				...D(c.getParams()),
+				...t.params
+			}), c.commit(`${M}: ${t.label}`));
 		}
 	}));
-	return l.maskId === null ? /* @__PURE__ */ A.createElement(r, { title: M }, h) : h;
+	return c.maskId === null ? /* @__PURE__ */ A.createElement(r, { title: M }, p) : p;
+}
+//#endregion
+//#region src/prewarm.ts
+var P = 2e3;
+function pe(e) {
+	if (typeof requestIdleCallback == "function") {
+		let t = requestIdleCallback(e, { timeout: P });
+		return () => cancelIdleCallback(t);
+	}
+	let t = setTimeout(e, P);
+	return () => clearTimeout(t);
+}
+function me() {
+	let e = j.stores.useDevelopStore, t, n, r = () => {
+		let { photoId: r, paramBag: i } = e.getState(), a = D(i).on;
+		n && n.photoId === r && n.on === a || (n = {
+			photoId: r,
+			on: a
+		}, t?.(), t = r && !a ? pe(() => j.develop.prewarmStages()) : void 0);
+	};
+	r();
+	let i = e.subscribe(r);
+	return () => {
+		i(), t?.();
+	};
 }
 //#endregion
 //#region src/glsl.ts
@@ -302,7 +300,7 @@ function he(e) {
 	}
 	return t.includes(".") ? t.replace(/0+$/, "").replace(/\.$/, ".0") : `${t}.0`;
 }
-var I = he, L = 2 ** -10, R = [
+var F = he, I = 2 ** -10, L = [
 	[
 		.4360747,
 		.3850649,
@@ -339,7 +337,7 @@ function ge(e) {
 		]
 	];
 }
-var z = (e) => `mat3(${[
+var R = (e) => `mat3(${[
 	0,
 	1,
 	2
@@ -347,32 +345,32 @@ var z = (e) => `mat3(${[
 	0,
 	1,
 	2
-].map((n) => I(e[n][t]))).join(", ")})`, B = 24389 / 27, _e = 216 / 24389, V = .9642, H = .8249, U = `
+].map((n) => F(e[n][t]))).join(", ")})`, z = 24389 / 27, _e = 216 / 24389, B = .9642, V = .8249, H = `
 float lcCbrt(float v) {
   float r = exp2(log2(v) / 3.0);
   return r - (r * r * r - v) / (3.0 * r * r);
 }
 float lcLabF(float t) {
-  return t > ${I(_e)} ? lcCbrt(t) : (${I(B)} * t + 16.0) / 116.0;
+  return t > ${F(_e)} ? lcCbrt(t) : (${F(z)} * t + 16.0) / 116.0;
 }
 float lcLightness(vec3 rgb) {
-  return 116.0 * lcLabF(dot(vec3(${R[1].map(I).join(", ")}), rgb)) - 16.0;
+  return 116.0 * lcLabF(dot(vec3(${L[1].map(F).join(", ")}), rgb)) - 16.0;
 }
-`, ve = `${U}
+`, ve = `${H}
 float lcLabFInv(float f) {
-  return f > ${I(6 / 29)} ? f * f * f : (116.0 * f - 16.0) / ${I(B)};
+  return f > ${F(6 / 29)} ? f * f * f : (116.0 * f - 16.0) / ${F(z)};
 }
 vec3 lcShiftLightness(vec3 rgb, vec3 result, bool floorAtZero) {
-  vec3 xyz = ${z(R)} * rgb / vec3(${I(V)}, 1.0, ${I(H)});
+  vec3 xyz = ${R(L)} * rgb / vec3(${F(B)}, 1.0, ${F(V)});
   vec3 f = vec3(lcLabF(xyz.x), lcLabF(xyz.y), lcLabF(xyz.z));
   float L = 116.0 * f.y - 16.0;
   float moved = L + 100.0 * (result.x + result.y + result.z * L * 0.01);
   if (floorAtZero) moved = max(moved, 0.0);
   f += (moved - L) / 116.0;
   vec3 back = vec3(lcLabFInv(f.x), lcLabFInv(f.y), lcLabFInv(f.z));
-  return ${z(ge(R))} * (back * vec3(${I(V)}, 1.0, ${I(H)}));
+  return ${R(ge(L))} * (back * vec3(${F(B)}, 1.0, ${F(V)}));
 }
-`, ye = "\nif (llDraws > 0 || blDraws > 0) {\n  if (stageResult != vec3(0.0)) c.rgb = lcShiftLightness(c.rgb, stageResult, blDraws > 0);\n}\n", W = "\nprecision highp int;\n", G = `${U}
+`, ye = "\nif (llDraws > 0 || blDraws > 0) {\n  if (stageResult != vec3(0.0)) c.rgb = lcShiftLightness(c.rgb, stageResult, blDraws > 0);\n}\n", U = "\nprecision highp int;\n", W = `${H}
 // 2^e for a normal result; ldexp is GLSL ES 3.10.
 float lcPow2(int e) { return uintBitsToFloat(uint(e + 127) << 23); }
 ivec2 lcFrame() { return ivec2(floor(1.0 / uTexel + 0.5)); }
@@ -397,28 +395,28 @@ vec4 lcResult(float delta, float slope, float v) {
   float hi = lcQuantize(at0);
   return vec4(hi, lcHalf(at0 - hi), z, 1.0);
 }
-`, K = `
+`, G = `
 float lcQuantize(float v) {
-  if (abs(v) < ${I(2 ** -14)}) return 0.0;
+  if (abs(v) < ${F(2 ** -14)}) return 0.0;
   return uintBitsToFloat((floatBitsToUint(v) + 0x1000u) & 0xFFFFE000u);
 }
 float lcHalf(float v) {
-  if (abs(v) < ${I(2 ** -14)}) return floor(v * ${I(2 ** 24)} + 0.5) * ${I(2 ** -24)};
+  if (abs(v) < ${F(2 ** -14)}) return floor(v * ${F(2 ** 24)} + 0.5) * ${F(2 ** -24)};
   return lcQuantize(v);
 }
 vec4 lcHalf4(vec4 v) { return vec4(lcHalf(v.x), lcHalf(v.y), lcHalf(v.z), lcHalf(v.w)); }
-`, q = (e) => `vec4(${[
+`, K = (e) => `vec4(${[
 	0,
 	1,
 	2,
 	3
-].map((t) => I(e + t < 6 ? i(e + t) : 0)).join(", ")})`, J = {
+].map((t) => F(e + t < 6 ? i(e + t) : 0)).join(", ")})`, q = {
 	idle: 0,
 	build: 1,
 	assemble: 2,
 	final: 3,
 	zero: 4
-}, be = `${W}${K}${G}
+}, be = `${U}${G}${W}
 // min(max_levels, 31 - clz(min(w, h))): findMSB is GLSL ES 3.10.
 int lcLevelCount(ivec2 frame) {
   int shortest = min(frame.x, frame.y);
@@ -459,7 +457,7 @@ vec4 lcTexel(int width, ivec2 t, int plane, ivec2 lo, ivec2 hi, highp int base) 
 // can't hold the atlas, or a draw count too small, runs nothing and its last
 // draw leaves 0.
 void lcSchedule(ivec2 frame, out int kind, out int l) {
-  kind = ${J.idle};
+  kind = ${q.idle};
   l = 0;
   int last = lcLevelCount(frame) - 1;
   bool runs = last >= 1;
@@ -470,19 +468,19 @@ void lcSchedule(ivec2 frame, out int kind, out int l) {
     runs = base + 2 * lcArea(lo, hi) <= frame.x * frame.y && uPassCount >= 2 * last;
   }
   if (!runs) {
-    if (uPassIndex == uPassCount - 1) kind = ${J.zero};
+    if (uPassIndex == uPassCount - 1) kind = ${q.zero};
     return;
   }
   int k = uPassIndex - (uPassCount - 2 * last);
   if (k < 0) return;
   if (k < last) {
-    kind = ${J.build};
+    kind = ${q.build};
     l = k + 1;
   } else if (k < 2 * last - 1) {
-    kind = ${J.assemble};
+    kind = ${q.assemble};
     l = last - 1 - (k - last);
   } else {
-    kind = ${J.final};
+    kind = ${q.final};
   }
 }
 // What a draw writes, with what the draw before it wrote: building level l
@@ -492,12 +490,12 @@ ivec4 lcRegion() {
   ivec2 frame = lcFrame();
   int kind, l;
   lcSchedule(frame, kind, l);
-  if (kind == ${J.idle}) return ivec4(0);
-  if (kind != ${J.build} && kind != ${J.assemble}) return ivec4(0, 0, frame);
+  if (kind == ${q.idle}) return ivec4(0);
+  if (kind != ${q.build} && kind != ${q.assemble}) return ivec4(0, 0, frame);
   ivec2 size, lo, hi;
   highp int base;
   lcLevel(frame, l, size, lo, hi, base);
-  if (kind == ${J.build}) {
+  if (kind == ${q.build}) {
     highp int to = base + 2 * lcArea(lo, hi);
     if (l > 1) lcLevel(frame, l - 1, size, lo, hi, base);
     return lcRows(frame.x, base, to);
@@ -528,8 +526,8 @@ vec4 lcRemapEach(vec4 x, vec4 g) {
 }
 vec4 lcRemap(float x, vec4 g) { return lcRemapEach(vec4(x), g); }
 // The reference levels a plane keeps: 0 to 2 in plane A, 3 to 5 in plane B.
-vec4 lcPlaneGammas(int plane) { return plane == 0 ? ${q(0)} : ${q(3)}; }
-float lcGamma(int k) { return dot(${q(0)}, lcOneHot(k)) + dot(${q(4)}, lcOneHot(k - 4)); }
+vec4 lcPlaneGammas(int plane) { return plane == 0 ? ${K(0)} : ${K(3)}; }
+float lcGamma(int k) { return dot(${K(0)}, lcOneHot(k)) + dot(${K(4)}, lcOneHot(k - 4)); }
 // A level's input padded by replication: L* / 100 of the frame's edge texel.
 float lcInputAt(ivec2 frame, ivec2 padded, int supp) {
   return lcLightness(fetchInput(clamp(padded - supp, ivec2(0), frame - 1))) * 0.01;
@@ -653,7 +651,7 @@ vec4 lcAssemble(ivec2 frame, int l, highp int rel, vec4 own) {
   return vec4(lcHalf(lcAssembled(x, lcPick(a, own, bLo) + r.x, lcPick(a, own, bHi) + r.y, w)), own.yzw);
 }
 // D at level 0, and its slope in v with the pair of curves held, taken across
-// ${I(2 * L)} of v.
+// ${F(2 * I)} of v.
 vec4 lcFinal(ivec2 frame, ivec2 q) {
   int last = lcLevelCount(frame) - 1;
   int supp = 1 << last;
@@ -664,14 +662,14 @@ vec4 lcFinal(ivec2 frame, ivec2 q) {
   float gLo = lcGamma(bLo);
   float gHi = lcGamma(bHi);
   vec3 x = lcExpand(frame, q + supp, frame + 2 * supp, 1, last == 1, bLo, bHi);
-  vec4 r = lcRemapEach(vec4(v, v, v + ${I(L)}, v - ${I(L)}), vec4(gLo, gHi, gLo, gLo));
-  vec4 r2 = lcRemapEach(vec4(v + ${I(L)}, v - ${I(L)}, 0.0, 0.0), vec4(gHi, gHi, 0.0, 0.0));
-  float up = clamp((v + ${I(L)} - gLo) / (gHi - gLo), 0.0, 1.0);
-  float down = clamp((v - ${I(L)} - gLo) / (gHi - gLo), 0.0, 1.0);
-  float slope = (lcAssembled(x, r.z, r2.x, up) - lcAssembled(x, r.w, r2.y, down)) / ${I(2 * L)};
+  vec4 r = lcRemapEach(vec4(v, v, v + ${F(I)}, v - ${F(I)}), vec4(gLo, gHi, gLo, gLo));
+  vec4 r2 = lcRemapEach(vec4(v + ${F(I)}, v - ${F(I)}, 0.0, 0.0), vec4(gHi, gHi, 0.0, 0.0));
+  float up = clamp((v + ${F(I)} - gLo) / (gHi - gLo), 0.0, 1.0);
+  float down = clamp((v - ${F(I)} - gLo) / (gHi - gLo), 0.0, 1.0);
+  float slope = (lcAssembled(x, r.z, r2.x, up) - lcAssembled(x, r.w, r2.y, down)) / ${F(2 * I)};
   return lcResult(lcAssembled(x, r.x, r.y, w), slope, v);
 }
-`, Y = {
+`, J = {
 	build: "c = lcBuild(frame, l, n - base);",
 	assemble: "c = lcAssemble(frame, l, n - base - area, c);",
 	final: "c = lcFinal(frame, q);"
@@ -680,23 +678,23 @@ ivec2 frame = lcFrame();
 ivec2 q = ivec2(gl_FragCoord.xy);
 int kind, l;
 lcSchedule(frame, kind, l);
-if (kind == ${J.zero}) {
+if (kind == ${q.zero}) {
   c = vec4(0.0, 0.0, 0.0, 1.0);
-} else if (kind == ${J.final}) {
-  ${Y.final}
-} else if (kind != ${J.idle}) {
+} else if (kind == ${q.final}) {
+  ${J.final}
+} else if (kind != ${q.idle}) {
   ivec2 size, lo, hi;
   highp int base;
   lcLevel(frame, l, size, lo, hi, base);
   highp int area = lcArea(lo, hi);
   highp int n = q.y * frame.x + q.x;
-  if (kind == ${J.build}) {
-    if (n >= base && n < base + 2 * area) ${Y.build}
+  if (kind == ${q.build}) {
+    if (n >= base && n < base + 2 * area) ${J.build}
   } else if (n >= base + area && n < base + 2 * area) {
-    ${Y.assemble}
+    ${J.assemble}
   }
 }
-`, X = "return lcRegion();", Z = {
+`, Se = "return lcRegion();", Y = {
 	idle: 0,
 	plan: 1,
 	splatX: 2,
@@ -705,7 +703,7 @@ if (kind == ${J.zero}) {
 	blurY: 5,
 	slice: 6,
 	zero: 7
-}, Se = `${W}${K}${G}
+}, Ce = `${U}${G}${W}
 // a / b correctly rounded, for positive normal floats: a GPU's division
 // needn't be, and the grid's sizes come out of these at whole numbers.
 float lcDiv(float a, float b) {
@@ -778,7 +776,7 @@ vec4 lcPlan(ivec2 frame) {
   for (int k = 0; k < 16; k++) {
     vec4 sigmas = lcGridSigmas(frame, s, contrast);
     if (lcGridTexels(frame, lcGridSize(frame, sigmas)) <= frame.x * frame.y) return sigmas;
-    s *= ${I(o)};
+    s *= ${F(o)};
   }
   return vec4(0.0);
 }
@@ -794,17 +792,17 @@ int lcSteps(ivec3 size, float sigmaS) { return ((size.z + 3) / 4) * (2 * lcChunk
 // slice. darktable blurs the whole splat along x, then y: the same sums, as
 // both are linear and act on one axis each.
 void lcStep(int k, ivec2 frame, vec4 sigmas, out int kind, out int quad, out int chunk) {
-  kind = ${Z.idle};
+  kind = ${Y.idle};
   quad = 0;
   chunk = 0;
   if (k == 0) {
-    kind = ${Z.plan};
+    kind = ${Y.plan};
     return;
   }
   ivec3 size = lcGridSize(frame, sigmas);
   int steps = lcSteps(size, sigmas.x);
   if (sigmas.x == 0.0 || uPassCount < steps + 1) {
-    if (k == uPassCount - 1) kind = ${Z.zero};
+    if (k == uPassCount - 1) kind = ${Y.zero};
     return;
   }
   int s = k - (uPassCount - steps);
@@ -815,10 +813,10 @@ void lcStep(int k, ivec2 frame, vec4 sigmas, out int kind, out int quad, out int
   if (s < splats) {
     quad = s / perQuad;
     int j = s - quad * perQuad;
-    kind = j < chunks ? ${Z.splatX} : (j == chunks ? ${Z.blurX} : ${Z.splatY});
+    kind = j < chunks ? ${Y.splatX} : (j == chunks ? ${Y.blurX} : ${Y.splatY});
     chunk = j < chunks ? j : j - chunks - 1;
   } else {
-    kind = s == splats ? ${Z.blurY} : ${Z.slice};
+    kind = s == splats ? ${Y.blurY} : ${Y.slice};
   }
 }
 // The texels [from, to) a step writes.
@@ -828,16 +826,16 @@ void lcStepRange(int kind, int quad, ivec2 frame, ivec3 size, out highp int from
   highp int grid = sx + size.x * frame.y;
   from = 0;
   to = 0;
-  if (kind == ${Z.plan}) to = 4;
-  if (kind == ${Z.splatX} || kind == ${Z.blurX}) {
+  if (kind == ${Y.plan}) to = 4;
+  if (kind == ${Y.splatX} || kind == ${Y.blurX}) {
     from = sx;
     to = grid;
   }
-  if (kind == ${Z.splatY}) {
+  if (kind == ${Y.splatY}) {
     from = grid + quad * nodes;
     to = from + nodes;
   }
-  if (kind == ${Z.blurY}) {
+  if (kind == ${Y.blurY}) {
     from = grid;
     to = grid + nodes * ((size.z + 3) / 4);
   }
@@ -848,8 +846,8 @@ ivec4 lcRegion() {
   vec4 sigmas = lcConstants();
   int kind, quad, chunk;
   lcStep(uPassIndex, frame, sigmas, kind, quad, chunk);
-  if (kind == ${Z.idle}) return ivec4(0);
-  if (kind == ${Z.slice} || kind == ${Z.zero}) return ivec4(0, 0, frame);
+  if (kind == ${Y.idle}) return ivec4(0);
+  if (kind == ${Y.slice} || kind == ${Y.zero}) return ivec4(0, 0, frame);
   ivec3 size = lcGridSize(frame, sigmas);
   highp int from, to, before, after;
   lcStepRange(kind, quad, frame, size, from, to);
@@ -971,45 +969,45 @@ vec4 lcSlice(ivec2 frame, vec4 sigmas, ivec3 size, ivec2 q) {
   float norm = -detail * sigmas.z * 0.04;
   return lcResult(norm * (100.0 / (sigmas.x * sigmas.x)) * sum * 0.01, 0.0, 0.0);
 }
-`, Q = {
+`, X = {
 	plan: "c = lcPack(dot(lcPlan(frame), lcOneHot(q.x)));",
 	splatX: "c = lcHalf4((chunk == 0 ? vec4(0.0) : c) + lcSplatX(frame, sigmas, size, n - from, quad, chunk));",
 	splatY: "c = lcHalf4((chunk == 0 ? vec4(0.0) : c) + lcSplatY(frame, sigmas, size, n - from, chunk));",
 	blurX: "c = lcHalf4(lcBlur(frame, size, from, n - from, 0));",
 	blurY: "c = lcHalf4(lcBlur(frame, size, from, n - from, 1));",
 	slice: "c = lcSlice(frame, sigmas, size, q);"
-}, Ce = `
+}, we = `
 ivec2 frame = lcFrame();
 ivec2 q = ivec2(gl_FragCoord.xy);
 if (uPassIndex == 0) {
-  if (q.y == 0 && q.x < 4) ${Q.plan}
+  if (q.y == 0 && q.x < 4) ${X.plan}
 } else {
   vec4 sigmas = lcConstants();
   int kind, quad, chunk;
   lcStep(uPassIndex, frame, sigmas, kind, quad, chunk);
   ivec3 size = lcGridSize(frame, sigmas);
-  if (kind == ${Z.zero}) {
+  if (kind == ${Y.zero}) {
     c = vec4(0.0, 0.0, 0.0, 1.0);
-  } else if (kind == ${Z.slice}) {
-    ${Q.slice}
-  } else if (kind != ${Z.idle}) {
+  } else if (kind == ${Y.slice}) {
+    ${X.slice}
+  } else if (kind != ${Y.idle}) {
     highp int from, to;
     lcStepRange(kind, quad, frame, size, from, to);
     highp int n = q.y * frame.x + q.x;
     if (n >= from && n < to) {
-      if (kind == ${Z.splatX}) {
-        ${Q.splatX}
-      } else if (kind == ${Z.splatY}) {
-        ${Q.splatY}
-      } else if (kind == ${Z.blurX}) {
-        ${Q.blurX}
+      if (kind == ${Y.splatX}) {
+        ${X.splatX}
+      } else if (kind == ${Y.splatY}) {
+        ${X.splatY}
+      } else if (kind == ${Y.blurX}) {
+        ${X.blurX}
       } else {
-        ${Q.blurY}
+        ${X.blurY}
       }
     }
   }
 }
-`, we = (e) => y.includes(e), $ = (n) => {
+`, Te = (e) => ee.includes(e), Z = (n) => {
 	let r = {
 		key: n,
 		default: O(e, n),
@@ -1026,7 +1024,7 @@ if (uPassIndex == 0) {
 			max: 1,
 			step: 1
 		}
-	} : we(n) ? {
+	} : Te(n) ? {
 		...r,
 		glslType: "float",
 		range: { ...t[n] },
@@ -1039,24 +1037,24 @@ if (uPassIndex == 0) {
 			max: 1
 		}
 	};
-}, Te = (e) => ({
+}, Ee = (e) => ({
 	key: e,
 	glslType: "int",
 	default: 0,
 	derived: !0
-}), Ee = [
+}), De = [
 	"detail",
 	"highlights",
 	"shadows",
 	"midtone"
-], De = [
+], Oe = [
 	"detail",
 	"coarseness",
 	"contrast"
 ];
-function Oe() {
+function ke() {
 	return {
-		id: _,
+		id: v,
 		name: "Local Contrast",
 		phase: "display-adjust",
 		priority: 90,
@@ -1068,30 +1066,30 @@ function Oe() {
 		glsl: ye,
 		helpers: ve,
 		uniforms: [
-			...v.map($),
-			Te("llDraws"),
-			Te("blDraws")
+			...y.map(Z),
+			Ee("llDraws"),
+			Ee("blDraws")
 		],
 		passes: [{
 			channels: 4,
 			glsl: xe,
 			helpers: be,
-			region: X,
+			region: Se,
 			iterations: {
 				key: "llDraws",
 				max: h
 			},
-			uniforms: Ee.map($)
+			uniforms: De.map(Z)
 		}, {
 			channels: 4,
-			glsl: Ce,
-			helpers: Se,
-			region: X,
+			glsl: we,
+			helpers: Ce,
+			region: Se,
 			iterations: {
 				key: "blDraws",
 				max: h
 			},
-			uniforms: De.map($)
+			uniforms: Oe.map(Z)
 		}],
 		deriveUniforms: (e) => ({ ...ae(e) }),
 		dormantWhen: {
@@ -1103,16 +1101,17 @@ function Oe() {
 }
 //#endregion
 //#region src/index.tsx
-var ke = `${g}.panel`;
+var Q = `${_}.panel`;
 function Ae() {
 	let t = j.stores.useDevelopStore.getState();
 	oe(D(t.paramBag), e) || (t.setDynParams(se()), t.commitEdit(`${M} reset`));
 }
+var $;
 function je(e) {
-	ce(e), e.registerProcessingStage(Oe()), e.registerPanel({
-		id: ke,
+	ce(e), $?.(), $ = me(), e.registerProcessingStage(ke()), e.registerPanel({
+		id: Q,
 		title: M,
-		component: F,
+		component: N,
 		defaultDock: {
 			module: "develop",
 			direction: "right",
@@ -1120,14 +1119,20 @@ function je(e) {
 		},
 		modules: ["develop"],
 		onReset: Ae,
+		switch: {
+			param: T("on"),
+			patch: (e, t) => k(D(t))
+		},
 		mask: {
-			component: F,
-			owns: v.map(T)
+			component: N,
+			owns: y.map(T)
 		}
 	});
 }
-function Me() {}
+function Me() {
+	$?.(), $ = void 0;
+}
 //#endregion
-export { ke as PANEL_ID, je as activate, Me as deactivate };
+export { Q as PANEL_ID, je as activate, Me as deactivate };
 
 //# sourceMappingURL=index.js.map

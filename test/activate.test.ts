@@ -18,9 +18,22 @@ describe("activate", () => {
     deactivate();
   });
 
-  // The stage works its draw counts out itself (derived uniforms, 3.2.9).
-  it("needs Safelight 3.2.9", () => {
-    expect(manifest.minAppVersion).toBe("3.2.9");
+  it("declares the panel's switch on the on param, writing the whole edit with it", () => {
+    const rig = fakeApi();
+    activate(rig.api);
+    const panelSwitch = rig.panels[0].switch;
+    expect(panelSwitch?.param).toBe(qualified("on"));
+    const written = panelSwitch?.patch?.(true, { [qualified("on")]: true, [qualified("detail")]: 2 });
+    expect(Object.keys(written ?? {}).sort()).toEqual(EDIT_KEYS.map(qualified).sort());
+    expect(written?.[qualified("on")]).toBe(true);
+    expect(written?.[qualified("detail")]).toBe(2);
+    deactivate();
+  });
+
+  // The stage works its draw counts out itself (derived uniforms, 3.2.9), and
+  // the panel's switch is core's (3.2.10).
+  it("needs Safelight 3.2.10", () => {
+    expect(manifest.minAppVersion).toBe("3.2.10");
   });
 
   it("names its contributions under the manifest's id", () => {

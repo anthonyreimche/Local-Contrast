@@ -9,7 +9,8 @@
 
 import { LocalContrastPanel, TITLE } from "./Panel";
 import { DEFAULT_PARAMS } from "./model";
-import { EDIT_KEYS, EXT_ID, qualified, readParams, resetPatch, sameEdit } from "./params";
+import { prewarmWhileOff } from "./prewarm";
+import { EDIT_KEYS, EXT_ID, bagPatch, qualified, readParams, resetPatch, sameEdit } from "./params";
 import { api, initRuntime, type Host } from "./rt";
 import { localContrastStage } from "./stage";
 
@@ -23,8 +24,12 @@ function reset(): void {
   void dev.commitEdit(`${TITLE} reset`);
 }
 
+let stopPrewarming: (() => void) | undefined;
+
 export function activate(host: Host): void {
   initRuntime(host);
+  stopPrewarming?.();
+  stopPrewarming = prewarmWhileOff();
   host.registerProcessingStage(localContrastStage());
   host.registerPanel({
     id: PANEL_ID,
@@ -33,9 +38,13 @@ export function activate(host: Host): void {
     defaultDock: { module: "develop", direction: "right", width: 280 },
     modules: ["develop"],
     onReset: reset,
+    switch: { param: qualified("on"), patch: (_on, params) => bagPatch(readParams(params)) },
     mask: { component: LocalContrastPanel, owns: EDIT_KEYS.map(qualified) },
   });
 }
 
 /** The host sweeps the stage and the panel after every deactivate. */
-export function deactivate(): void {}
+export function deactivate(): void {
+  stopPrewarming?.();
+  stopPrewarming = undefined;
+}

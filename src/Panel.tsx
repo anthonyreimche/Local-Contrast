@@ -1,27 +1,21 @@
-// The panel, in the order of the module it ports: the switch, the mode, the
-// detail both modes share, then the mode's own sliders, and the module's two
-// presets. Detail shows as darktable shows it, 100 % being no change, and the
-// local laplacian's highlights, shadows and midtone range as percentages: core
-// prints a value in a box that clips a sixth character at the Larger text
-// size, which darktable's three-decimal midtone range would need.
+// The panel, in the order of the module it ports: the mode, the detail both
+// modes share, then the mode's own sliders, and the module's two presets,
+// below the on/off switch core draws in the panel's header, which leaves them
+// out while the module is off. Detail shows as darktable shows it, 100 % being
+// no change, and the local laplacian's highlights, shadows and midtone range as
+// percentages: core prints a value in a box that clips a sixth character at the
+// Larger text size, which darktable's three-decimal midtone range would need.
 //
 // It edits whatever useParamScope hands it: the photo's bag in the dock, a
 // mask's in the Masking panel. A drag writes the value and the draw counts
-// live and commits on release, so one gesture is one undo step; the switch,
-// the mode and a preset commit at once. Each change reads the bag the scope
+// live and commits on release, so one gesture is one undo step; the mode and
+// a preset commit at once. Each change reads the bag the scope
 // holds now, as drags outrun renders, and writes the whole edit, so a copy
-// carries the whole look. Moving a slider or the mode switches the module on,
-// as darktable does when a module's parameter changes, but setting a slider to
-// its default (a double-click reset) doesn't: the defaults aren't neutral. A
-// typed value lands on the slider's step, as it shows; a value the scope
-// already holds writes nothing and makes no step.
+// carries the whole look. A typed value lands on the slider's step, as it
+// shows; a value the scope already holds writes nothing and makes no step.
 //
 // In the dock it sits in core's Panel, which insets it as core's own panels;
 // in a mask it adds no inset, as the mask's other sub-panels.
-//
-// While the module is off its stage is dormant, and the first enable would
-// wait about a second for the local laplacian's pass to build, so once
-// Develop falls idle with a photo the panel asks core to build it ahead.
 
 import { DEFAULT_PARAMS, PRESETS, RANGES, type Mode, type NumericKey, type Params } from "./model";
 import { DISPLAY, LABELS, bagPatch, onStep, readParams, shown, stored } from "./params";
@@ -48,21 +42,6 @@ const TIPS: Record<NumericKey, string> = {
 /** Equal as stored values, past float error from the shown-value round trip. */
 const same = (a: number, b: number): boolean => Math.abs(a - b) < 1e-9;
 
-// How long an ask to build ahead waits for the window to fall idle at most.
-const WARM_WAIT_MS = 2000;
-
-function whenIdle(fn: () => void): () => void {
-  if (typeof requestIdleCallback === "function") {
-    const id = requestIdleCallback(fn, { timeout: WARM_WAIT_MS });
-    return () => cancelIdleCallback(id);
-  }
-  const id = setTimeout(fn, WARM_WAIT_MS);
-  return () => clearTimeout(id);
-}
-
-const subscribeDevelop = (onChange: () => void) => api.stores.useDevelopStore.subscribe(onChange);
-const developPhoto = () => api.stores.useDevelopStore.getState().photoId;
-
 const MODE_SLIDERS: Record<Mode, NumericKey[]> = {
   laplacian: ["highlights", "shadows", "midtone"],
   bilateral: ["coarseness", "contrast"],
@@ -70,16 +49,10 @@ const MODE_SLIDERS: Record<Mode, NumericKey[]> = {
 
 export function LocalContrastPanel() {
   const { Panel, Slider } = api.components;
-  const { Select, SegmentedControl, Stack, Toggle } = api.ui;
+  const { Select, SegmentedControl, Stack } = api.ui;
   const scope = api.develop.useParamScope();
   const p = readParams(scope.getParams());
   const gestureWrote = React.useRef(false);
-  const photoId = React.useSyncExternalStore(subscribeDevelop, developPhoto);
-
-  React.useEffect(() => {
-    if (!photoId || p.on) return;
-    return whenIdle(() => api.develop.prewarmStages());
-  }, [photoId, p.on]);
 
   const write = (next: Params) => scope.setParams(bagPatch(next));
 
@@ -100,8 +73,7 @@ export function LocalContrastPanel() {
             const now = readParams(scope.getParams());
             const value = Math.min(Math.max(stored(key, onStep(key, v)), range.min), range.max);
             if (same(value, now[key])) return;
-            const on = now.on || !same(value, DEFAULT_PARAMS[key]);
-            write({ ...now, [key]: value, on });
+            write({ ...now, [key]: value });
             gestureWrote.current = true;
           }}
           onCommit={() => {
@@ -116,14 +88,6 @@ export function LocalContrastPanel() {
 
   const content = (
     <Stack gap={6}>
-      <Toggle
-        checked={p.on}
-        label={LABELS.on}
-        onChange={(checked) => {
-          write({ ...readParams(scope.getParams()), on: checked });
-          scope.commit(`${TITLE}: ${checked ? "on" : "off"}`);
-        }}
-      />
       <SegmentedControl
         size="sm"
         value={p.mode}
@@ -132,7 +96,7 @@ export function LocalContrastPanel() {
           const mode: Mode = v === "bilateral" ? "bilateral" : "laplacian";
           const now = readParams(scope.getParams());
           if (mode === now.mode) return;
-          write({ ...now, mode, on: true });
+          write({ ...now, mode });
           scope.commit(`${TITLE}: ${LABELS.mode.toLowerCase()}`);
         }}
       />
@@ -148,7 +112,7 @@ export function LocalContrastPanel() {
         onChange={(id) => {
           const preset = PRESETS.find((candidate) => candidate.id === id);
           if (!preset) return;
-          write({ ...readParams(scope.getParams()), ...preset.params, on: true });
+          write({ ...readParams(scope.getParams()), ...preset.params });
           scope.commit(`${TITLE}: ${preset.label}`);
         }}
       />

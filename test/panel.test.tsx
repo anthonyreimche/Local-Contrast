@@ -2,14 +2,14 @@
 // A drag writes the value and the draw counts; letting go is one undo step.
 
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { activate, deactivate } from "../src/index";
 import { LocalContrastPanel } from "../src/Panel";
 import { EDIT_KEYS, qualified } from "../src/params";
 import { React } from "../src/rt";
 import { fakeApi } from "./support/fake-api";
 
-function setup(params: Record<string, unknown> = {}, options: { maskId?: string } = {}) {
+function setup(params: Record<string, unknown> = { [qualified("on")]: true }, options: { maskId?: string } = {}) {
   const rig = fakeApi(params, options);
   activate(rig.api);
   const view = render(<LocalContrastPanel />);
@@ -17,11 +17,6 @@ function setup(params: Record<string, unknown> = {}, options: { maskId?: string 
   const slider = (label: string) => {
     const found = rig.sliders(view.container).find((s) => s.label === label);
     if (!found) throw new Error(`no slider ${label}`);
-    return found;
-  };
-  const toggle = () => {
-    const found = view.container.querySelector("label input");
-    if (!found) throw new Error("no toggle");
     return found;
   };
   const button = (label: string) => {
@@ -45,7 +40,7 @@ function setup(params: Record<string, unknown> = {}, options: { maskId?: string 
       props.onChange(props.defaultValue ?? 0);
       props.onCommit?.();
     });
-  return { rig, view, labels, slider, toggle, button, presets, tip, reset };
+  return { rig, view, labels, slider, button, presets, tip, reset };
 }
 
 afterEach(() => {
@@ -54,9 +49,10 @@ afterEach(() => {
 });
 
 describe("the panel", () => {
-  it("shows the switch, the two modes and the local laplacian's sliders", () => {
+  it("shows the two modes and the local laplacian's sliders, with no switch or title row of its own", () => {
     const { labels, view } = setup();
-    expect(view.container.querySelector("label")?.textContent).toBe("Enabled");
+    expect(view.container.querySelector("h3")).toBeNull();
+    expect(view.container.querySelector("input[type=checkbox], [role=switch], label")).toBeNull();
     expect([...view.container.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Laplacian", "Bilateral"]);
     expect(labels()).toEqual(["Detail", "Highlights", "Shadows", "Midtones"]);
   });
@@ -86,12 +82,12 @@ describe("the panel", () => {
     for (const label of ["Detail", "Highlights", "Shadows", "Midtones"]) expect(widest(label).length, label).toBeLessThanOrEqual(5);
     act(() => void fireEvent.click(button("Bilateral")));
     for (const label of ["Coarseness", "Contrast"]) expect(widest(label).length, label).toBeLessThanOrEqual(5);
-    act(() => rig.replace({ [qualified("midtone")]: 0.888 }));
+    act(() => rig.replace({ [qualified("on")]: true, [qualified("midtone")]: 0.888 }));
     expect(slider("Midtones").value).toBe(88.8);
   });
 
   it("shows a stored value on the slider's step, without float error", () => {
-    const { slider } = setup({ [qualified("detail")]: -0.57, [qualified("highlights")]: 0.07, [qualified("shadows")]: 0.123 });
+    const { slider } = setup({ [qualified("on")]: true, [qualified("detail")]: -0.57, [qualified("highlights")]: 0.07, [qualified("shadows")]: 0.123 });
     expect(slider("Detail").value).toBe(43);
     expect(slider("Highlights").value).toBe(7);
     expect(slider("Shadows").value).toBe(12);
@@ -109,15 +105,6 @@ describe("the panel", () => {
     expect(rig.params()[qualified("detail")]).toBe(-0.57);
   });
 
-  it("switches on in one undo step, writing no draw count", () => {
-    const { rig, toggle } = setup();
-    expect(rig.params()[qualified("llDraws")]).toBeUndefined();
-    act(() => void fireEvent.click(toggle()));
-    expect(rig.params()[qualified("on")]).toBe(true);
-    expect(rig.params()[qualified("llDraws")]).toBeUndefined();
-    expect(rig.commits).toEqual(["Local Contrast: on"]);
-  });
-
   it("writes darktable's value as a slider moves, and one undo step on release", () => {
     const { rig, slider } = setup({ [qualified("on")]: true });
     act(() => slider("Detail").onChange(300));
@@ -127,20 +114,6 @@ describe("the panel", () => {
     expect(rig.params()[qualified("highlights")]).toBe(1.5);
     act(() => slider("Highlights").onCommit?.());
     expect(rig.commits).toEqual(["Local Contrast: highlights"]);
-  });
-
-  it("switches on when a slider moves while off, as darktable does", () => {
-    const { rig, slider } = setup();
-    act(() => slider("Detail").onChange(300));
-    expect(rig.params()[qualified("on")]).toBe(true);
-    expect(rig.params()[qualified("detail")]).toBe(2);
-    expect(rig.params()[qualified("llDraws")]).toBeUndefined();
-  });
-
-  it("switches on when the mode changes while off", () => {
-    const { rig, button } = setup();
-    act(() => void fireEvent.click(button("Bilateral")));
-    expect(rig.params()[qualified("on")]).toBe(true);
   });
 
   it("switches to the bilateral grid's sliders, keeping the other mode's values", () => {
@@ -157,8 +130,8 @@ describe("the panel", () => {
     expect(rig.commits).toEqual(["Local Contrast: mode", "Local Contrast: mode"]);
   });
 
-  it("applies a preset in one undo step, switching the module on", () => {
-    const { rig, presets, slider } = setup({ [qualified("mode")]: 0, [qualified("coarseness")]: 10 });
+  it("applies a preset in one undo step, leaving the module on", () => {
+    const { rig, presets, slider } = setup({ [qualified("on")]: true, [qualified("mode")]: 0, [qualified("coarseness")]: 10 });
     act(() => void fireEvent.change(presets(), { target: { value: "hdr" } }));
     expect(rig.params()).toMatchObject({
       [qualified("on")]: true,
@@ -181,7 +154,7 @@ describe("the panel", () => {
   });
 
   it("adds no inset of its own in a mask, lining up with the mask's other sub-panels", () => {
-    const { view, labels } = setup({}, { maskId: "m1" });
+    const { view, labels } = setup({ [qualified("on")]: true }, { maskId: "m1" });
     expect(view.container.querySelector("[data-panel]")).toBeNull();
     expect(view.container.firstElementChild?.getAttribute("style")).toBeNull();
     expect(labels()).toEqual(["Detail", "Highlights", "Shadows", "Midtones"]);
@@ -206,11 +179,11 @@ describe("the panel", () => {
     expect(tip("Contrast")).toMatch(/edge/);
   });
 
-  it("leaves the module off and makes no undo step when a slider already at its default is reset", () => {
+  it("makes no change and no undo step when a slider already at its default is reset", () => {
     const { rig, reset } = setup();
     reset("Highlights");
     reset("Shadows");
-    expect(rig.params()).toEqual({});
+    expect(rig.params()).toEqual({ [qualified("on")]: true });
     expect(rig.commits).toEqual([]);
   });
 
@@ -225,19 +198,18 @@ describe("the panel", () => {
     expect(rig.commits).toEqual([]);
   });
 
-  it("resets a moved slider while off without switching the module on", () => {
-    const { rig, reset } = setup({ [qualified("highlights")]: 0.8 });
+  it("resets a moved slider in one undo step", () => {
+    const { rig, reset } = setup({ [qualified("on")]: true, [qualified("highlights")]: 0.8 });
     reset("Highlights");
     expect(rig.params()[qualified("highlights")]).toBe(0.5);
-    expect(rig.params()[qualified("on")]).toBe(false);
-    expect(rig.params()[qualified("llDraws")]).toBeUndefined();
+    expect(rig.params()[qualified("on")]).toBe(true);
     expect(rig.commits).toEqual(["Local Contrast: highlights"]);
   });
 
-  it("makes no change when the mode already chosen is clicked while off", () => {
+  it("makes no change when the mode already chosen is clicked", () => {
     const { rig, button } = setup();
     act(() => void fireEvent.click(button("Laplacian")));
-    expect(rig.params()).toEqual({});
+    expect(rig.params()).toEqual({ [qualified("on")]: true });
     expect(rig.commits).toEqual([]);
   });
 
@@ -265,47 +237,6 @@ describe("the panel", () => {
   });
 });
 
-// The local laplacian's pass takes about a second to build the first time,
-// which the first enable would wait for.
-describe("building the passes ahead", () => {
-  afterEach(() => void vi.useRealTimers());
-
-  it("asks core to build them once Develop falls idle while the module is off", () => {
-    vi.useFakeTimers();
-    const { rig } = setup();
-    expect(rig.warms()).toBe(0);
-    act(() => void vi.advanceTimersByTime(2000));
-    expect(rig.warms()).toBe(1);
-  });
-
-  it("asks again for the next photo, but not again for the same one", () => {
-    vi.useFakeTimers();
-    const { rig, slider } = setup();
-    act(() => void vi.advanceTimersByTime(2000));
-    act(() => slider("Highlights").onChange(50));
-    act(() => void vi.advanceTimersByTime(2000));
-    expect(rig.warms()).toBe(1);
-    act(() => rig.openPhoto("photo-2"));
-    act(() => void vi.advanceTimersByTime(2000));
-    expect(rig.warms()).toBe(2);
-  });
-
-  it("doesn't ask while the module is on, since its passes are built", () => {
-    vi.useFakeTimers();
-    const { rig } = setup({ [qualified("on")]: true });
-    act(() => void vi.advanceTimersByTime(2000));
-    expect(rig.warms()).toBe(0);
-  });
-
-  it("drops the ask when the panel closes before Develop falls idle", () => {
-    vi.useFakeTimers();
-    const { rig, view } = setup();
-    view.unmount();
-    act(() => void vi.advanceTimersByTime(2000));
-    expect(rig.warms()).toBe(0);
-  });
-});
-
 describe("what a change writes", () => {
   // Paste Settings merges the copied keys over the target's, so a key the
   // source never wrote would keep the target's own value.
@@ -319,12 +250,11 @@ describe("what a change writes", () => {
     expect(rig.params()).toMatchObject({ [qualified("contrast")]: 20, [qualified("detail")]: 2, [qualified("coarseness")]: 40 });
   });
 
-  it("writes the whole edit when the switch, the mode or a preset changes", () => {
-    for (const change of ["toggle", "mode", "preset"] as const) {
+  it("writes the whole edit when the mode or a preset changes", () => {
+    for (const change of ["mode", "preset"] as const) {
       const t = setup(sparse);
       act(() => {
-        if (change === "toggle") fireEvent.click(t.toggle());
-        else if (change === "mode") fireEvent.click(t.button("Laplacian"));
+        if (change === "mode") fireEvent.click(t.button("Laplacian"));
         else fireEvent.change(t.presets(), { target: { value: "clarity" } });
       });
       expect(whole(t.rig.params()), change).toEqual([]);
