@@ -6,7 +6,7 @@
 
 import { BL_GLSL, BL_HELPERS, INLINE_GLSL, INLINE_HELPERS, LL_GLSL, LL_HELPERS, REGION_GLSL } from "./glsl";
 import { DEFAULT_PARAMS, MAX_DRAWS, RANGES } from "./model";
-import { EDIT_KEYS, LABELS, NUMERIC_KEYS, STAGE_ID, bagValue, drawsFor, uniformDisplay, type DrawKey, type EditKey } from "./params";
+import { EDIT_KEYS, LABELS, MODE_NAMES, NUMERIC_KEYS, STAGE_ID, bagValue, drawsFor, uniformDisplay, type DrawKey, type EditKey } from "./params";
 import type { ProcessingStageContribution, UniformDeclaration } from "./safelight";
 
 /** Ahead of the display phase's colour tools at the default 100. */
@@ -17,7 +17,7 @@ const isNumeric = (key: EditKey): key is (typeof NUMERIC_KEYS)[number] => (NUMER
 const edit = (key: EditKey): UniformDeclaration => {
   const base = { key, default: bagValue(DEFAULT_PARAMS, key), label: LABELS[key] };
   if (key === "on") return { ...base, glslType: "bool" };
-  if (key === "mode") return { ...base, glslType: "int", range: { min: 0, max: 1, step: 1 } };
+  if (key === "mode") return { ...base, glslType: "int", range: { min: 0, max: 1, step: 1 }, display: { options: [MODE_NAMES.bilateral, MODE_NAMES.laplacian] } };
   if (!isNumeric(key)) return { ...base, glslType: "float", range: { min: 0, max: 1 } };
   return { ...base, glslType: "float", range: { ...RANGES[key] }, display: uniformDisplay(key) };
 };

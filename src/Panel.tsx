@@ -18,14 +18,14 @@
 // in a mask it adds no inset, as the mask's other sub-panels.
 
 import { DEFAULT_PARAMS, PRESETS, RANGES, type Mode, type NumericKey, type Params } from "./model";
-import { DISPLAY, LABELS, bagPatch, onStep, readParams, shown, stored } from "./params";
+import { DISPLAY, LABELS, MODE_NAMES, bagPatch, onStep, readParams, shown, stored } from "./params";
 import { React, api } from "./rt";
 
 export const TITLE = "Local Contrast";
 
 const MODES: { value: Mode; label: string; title: string }[] = [
-  { value: "laplacian", label: "Laplacian", title: "Local laplacian: works on detail of every size and keeps edges free of halos." },
-  { value: "bilateral", label: "Bilateral", title: "Bilateral grid: faster, and works on detail of one size, set by Coarseness." },
+  { value: "laplacian", label: MODE_NAMES.laplacian, title: "Local laplacian: works on detail of every size and keeps edges free of halos." },
+  { value: "bilateral", label: MODE_NAMES.bilateral, title: "Bilateral grid: faster, and works on detail of one size, set by Coarseness." },
 ];
 
 const TIPS: Record<NumericKey, string> = {
@@ -113,7 +113,7 @@ export function LocalContrastPanel() {
           const preset = PRESETS.find((candidate) => candidate.id === id);
           if (!preset) return;
           write({ ...readParams(scope.getParams()), ...preset.params });
-          scope.commit(`${TITLE}: ${preset.label}`);
+          scope.commit(`${TITLE}: preset`, { detail: preset.label });
         }}
       />
     </Stack>

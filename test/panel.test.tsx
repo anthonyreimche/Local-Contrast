@@ -143,7 +143,7 @@ describe("the panel", () => {
       [qualified("coarseness")]: 10,
     });
     expect(slider("Detail").value).toBe(200);
-    expect(rig.commits).toEqual(["Local Contrast: HDR local tone mapping"]);
+    expect(rig.commits).toEqual(["Local Contrast: preset"]);
   });
 
   it("sits in core's Panel in the dock, which insets it as core's own panels", () => {

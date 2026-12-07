@@ -21,7 +21,7 @@ function reset(): void {
   const dev = api.stores.useDevelopStore.getState();
   if (sameEdit(readParams(dev.paramBag), DEFAULT_PARAMS)) return;
   dev.setDynParams(resetPatch());
-  void dev.commitEdit(`${TITLE} reset`);
+  void dev.commitEdit(`${TITLE} reset`, { detail: "All settings" });
 }
 
 let stopPrewarming: (() => void) | undefined;

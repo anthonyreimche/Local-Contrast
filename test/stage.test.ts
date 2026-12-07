@@ -55,6 +55,11 @@ describe("the stage", () => {
     expect(stage.deriveUniforms?.(values)).toEqual(drawsFor(values));
   });
 
+  it("names the mode as its control does, from the stored 0 and 1", () => {
+    expect(stage.uniforms.find((u) => u.key === "mode")?.display).toEqual({ options: ["Bilateral", "Laplacian"] });
+    expect(laplacian.uniforms?.find((u) => u.key === "mode")).toBeUndefined();
+  });
+
   it("declares every edit key and the draw counts in the stage's own uniforms, which presets and paste read", () => {
     expect(stage.uniforms.map((u) => u.key)).toEqual([...EDIT_KEYS, ...DRAW_KEYS]);
     const inline = new Map(stage.uniforms.map((u) => [u.key, u]));
@@ -68,6 +73,7 @@ describe("the stage", () => {
   it("tells History, shortcut readouts and slu how its sliders show each value", () => {
     const display = Object.fromEntries(stage.uniforms.filter((u) => u.display).map((u) => [u.key, u.display]));
     expect(display).toEqual({
+      mode: { options: ["Bilateral", "Laplacian"] },
       detail: { scale: 100, offset: 100, decimals: 0 },
       highlights: { scale: 100, decimals: 0 },
       shadows: { scale: 100, decimals: 0 },

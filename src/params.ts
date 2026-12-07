@@ -80,6 +80,8 @@ type Patch = Record<string, number | boolean>;
 
 const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
+export const MODE_NAMES: Record<Mode, string> = { bilateral: "Bilateral", laplacian: "Laplacian" };
+
 /** darktable's enum for a mode, as the bag keeps it. */
 export const modeValue = (mode: Mode): number => (mode === "laplacian" ? 1 : 0);
 
