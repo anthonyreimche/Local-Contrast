@@ -46,6 +46,10 @@ no undo step.
 
 Each slider and filter explains itself in a tooltip.
 
+## Languages
+
+From 1.2.0, on Safelight 3.2.11 or newer, the panel follows Safelight's language: English, French, German, Simplified Chinese and Traditional Chinese. The translations are in `locales/`, keyed by the English text. Undo's step names stay in English, because they are saved with the edit.
+
 ## The math
 
 Faithful to the original module and its local laplacian and bilateral grid

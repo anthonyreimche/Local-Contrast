@@ -53,6 +53,7 @@ export function LocalContrastPanel() {
   const scope = api.develop.useParamScope();
   const p = readParams(scope.getParams());
   const gestureWrote = React.useRef(false);
+  const t = api.i18n.useT();
 
   const write = (next: Params) => scope.setParams(bagPatch(next));
 
@@ -61,9 +62,9 @@ export function LocalContrastPanel() {
   const slider = (key: NumericKey) => {
     const range = RANGES[key];
     return (
-      <div key={key} title={TIPS[key]}>
+      <div key={key} title={t(TIPS[key])}>
         <Slider
-          label={LABELS[key]}
+          label={t(LABELS[key])}
           value={shown(key, p[key])}
           min={shown(key, range.min)}
           max={shown(key, range.max)}
@@ -91,7 +92,7 @@ export function LocalContrastPanel() {
       <SegmentedControl
         size="sm"
         value={p.mode}
-        options={MODES}
+        options={MODES.map((m) => ({ ...m, label: t(m.label), title: t(m.title) }))}
         onChange={(v) => {
           const mode: Mode = v === "bilateral" ? "bilateral" : "laplacian";
           const now = readParams(scope.getParams());
@@ -106,9 +107,9 @@ export function LocalContrastPanel() {
       </Stack>
       <Select
         value=""
-        placeholder="Presets"
-        ariaLabel={`${TITLE} presets`}
-        options={PRESETS.map((preset) => ({ value: preset.id, label: preset.label }))}
+        placeholder={t("Presets")}
+        ariaLabel={t(`${TITLE} presets`)}
+        options={PRESETS.map((preset) => ({ value: preset.id, label: t(preset.label) }))}
         onChange={(id) => {
           const preset = PRESETS.find((candidate) => candidate.id === id);
           if (!preset) return;
@@ -119,5 +120,5 @@ export function LocalContrastPanel() {
     </Stack>
   );
 
-  return scope.maskId === null ? <Panel title={TITLE}>{content}</Panel> : content;
+  return scope.maskId === null ? <Panel id={TITLE} title={t(TITLE)}>{content}</Panel> : content;
 }

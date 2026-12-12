@@ -45,10 +45,26 @@ export interface Rig {
   openPhoto(id: string): void;
   /** How many times the extension asked core to build its stages ahead. */
   warms(): number;
+  /** Every key the extension asked api.i18n for, in any language. */
+  asked: Set<string>;
 }
 
-/** `maskId` makes the panel's scope a mask's, as the Masking panel's Adjust tab does. */
-export function fakeApi(initial: Record<string, unknown> = {}, options: { maskId?: string } = {}): Rig {
+/** Fills `{name}` placeholders the way core does; plural forms aren't needed here. */
+const fill = (text: string, values?: Readonly<Record<string, string | number>>): string =>
+  text.replace(/\{(\w+)\}/g, (token, name: string) => (values?.[name] === undefined ? token : String(values[name])));
+
+/** `maskId` makes the panel's scope a mask's, as the Masking panel's Adjust tab does; `language` and
+ *  `messages` stand in for the app's language and this extension's locale file for it. */
+export function fakeApi(
+  initial: Record<string, unknown> = {},
+  options: { maskId?: string; language?: string; messages?: Readonly<Record<string, string>> } = {},
+): Rig {
+  const { language = "en", messages = {} } = options;
+  const asked = new Set<string>();
+  const t = (key: string, values?: Readonly<Record<string, string | number>>): string => {
+    asked.add(key);
+    return fill(messages[key] ?? key, values);
+  };
   const panels: PanelContribution[] = [];
   const stages: ProcessingStageContribution[] = [];
   const commits: string[] = [];
@@ -92,6 +108,7 @@ export function fakeApi(initial: Record<string, unknown> = {}, options: { maskId
 
   const host: Host = {
     react: React,
+    i18n: { t, useT: () => t, language: () => language, useLanguage: () => language, onChange: () => () => {} },
     registerPanel: (c) => void panels.push(c),
     registerProcessingStage: (c) => {
       stages.push(c);
@@ -113,6 +130,7 @@ export function fakeApi(initial: Record<string, unknown> = {}, options: { maskId
     setMasks: (masks) => develop.setState({ params: { masks } }),
     openPhoto: (id) => develop.setState({ photoId: id, paramBag: {} }),
     warms: () => warms,
+    asked,
     maskBag: (id) => develop.getState().params.masks.find((m) => m.id === id)?.bag,
     sliders: (root) =>
       [...root.querySelectorAll("[data-slider]")].map((el) => {

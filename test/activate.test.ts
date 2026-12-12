@@ -31,9 +31,10 @@ describe("activate", () => {
   });
 
   // The stage works its draw counts out itself (derived uniforms, 3.2.9), and
-  // the panel's switch is core's (3.2.10).
-  it("needs Safelight 3.2.10", () => {
-    expect(manifest.minAppVersion).toBe("3.2.10");
+  // the panel's switch is core's (3.2.10), and its text follows the app's
+  // language (3.2.11).
+  it("needs Safelight 3.2.11", () => {
+    expect(manifest.minAppVersion).toBe("3.2.11");
   });
 
   it("names its contributions under the manifest's id", () => {

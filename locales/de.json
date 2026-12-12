@@ -1,0 +1,23 @@
+{
+  "Local Contrast": "Lokaler Kontrast",
+  "Laplacian": "Laplace",
+  "Bilateral": "Bilateral",
+  "Local laplacian: works on detail of every size and keeps edges free of halos.": "Lokaler Laplace-Filter: wirkt auf Details jeder Größe und hält Kanten frei von Halos.",
+  "Bilateral grid: faster, and works on detail of one size, set by Coarseness.": "Bilaterales Gitter: schneller, wirkt auf Details einer Größe, festgelegt durch „Grobheit“.",
+  "100 % leaves the photo alone. Higher boosts local contrast, lower smooths it.": "Bei 100 % bleibt das Foto unverändert. Höhere Werte verstärken den lokalen Kontrast, niedrigere glätten ihn.",
+  "The contrast of tones far brighter than their surroundings. Below 100 % compresses them, for an HDR look.": "Der Kontrast von Tönen, die viel heller sind als ihre Umgebung. Unter 100 % wird er komprimiert, für einen HDR-Look.",
+  "The contrast of tones far darker than their surroundings. Below 100 % compresses them, for an HDR look.": "Der Kontrast von Tönen, die viel dunkler sind als ihre Umgebung. Unter 100 % wird er komprimiert, für einen HDR-Look.",
+  "Midtone range: how wide a band of tones counts as midtones. Lower compresses more of the tonal range; higher gives detail a stronger boost.": "Mitteltonbereich: wie breit das Band der Töne ist, die als Mitteltöne gelten. Niedrigere Werte komprimieren mehr vom Tonwertumfang, höhere verstärken die Details stärker.",
+  "The size of the detail it works on, in pixels of the full photo.": "Die Größe der bearbeiteten Details, in Pixeln des vollständigen Fotos.",
+  "The L* difference that counts as an edge, not overall contrast. Lower keeps finer edges and takes longer to render, down to 2; 1 renders as 2.": "Der L*-Unterschied, der als Kante gilt, nicht der Gesamtkontrast. Niedrigere Werte erhalten feinere Kanten und rendern länger, bis hinunter zu 2; 1 wird wie 2 gerendert.",
+  "Detail": "Details",
+  "Highlights": "Lichter",
+  "Shadows": "Tiefen",
+  "Midtones": "Mitteltöne",
+  "Coarseness": "Grobheit",
+  "Contrast": "Kontrast",
+  "Presets": "Vorgaben",
+  "Local Contrast presets": "Vorgaben für lokalen Kontrast",
+  "Clarity": "Klarheit",
+  "HDR local tone mapping": "Lokales HDR-Tone-Mapping"
+}

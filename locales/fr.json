@@ -1,0 +1,23 @@
+{
+  "Local Contrast": "Contraste local",
+  "Laplacian": "Laplacien",
+  "Bilateral": "Bilatéral",
+  "Local laplacian: works on detail of every size and keeps edges free of halos.": "Laplacien local : agit sur les détails de toutes tailles et préserve les bords de tout halo.",
+  "Bilateral grid: faster, and works on detail of one size, set by Coarseness.": "Grille bilatérale : plus rapide, agit sur les détails d'une seule taille, réglée par Grossièreté.",
+  "100 % leaves the photo alone. Higher boosts local contrast, lower smooths it.": "100 % laisse la photo inchangée. Plus haut renforce le contraste local, plus bas l'adoucit.",
+  "The contrast of tones far brighter than their surroundings. Below 100 % compresses them, for an HDR look.": "Le contraste des tons bien plus clairs que leur entourage. Sous 100 %, il est compressé, pour un rendu HDR.",
+  "The contrast of tones far darker than their surroundings. Below 100 % compresses them, for an HDR look.": "Le contraste des tons bien plus sombres que leur entourage. Sous 100 %, il est compressé, pour un rendu HDR.",
+  "Midtone range: how wide a band of tones counts as midtones. Lower compresses more of the tonal range; higher gives detail a stronger boost.": "Plage des tons moyens : la largeur de la bande de tons comptée comme tons moyens. Plus bas compresse une plus grande part de la plage tonale ; plus haut renforce davantage les détails.",
+  "The size of the detail it works on, in pixels of the full photo.": "La taille des détails traités, en pixels de la photo entière.",
+  "The L* difference that counts as an edge, not overall contrast. Lower keeps finer edges and takes longer to render, down to 2; 1 renders as 2.": "L'écart de L* compté comme un bord, et non le contraste global. Plus bas préserve des bords plus fins et allonge le rendu, jusqu'à 2 ; 1 est rendu comme 2.",
+  "Detail": "Détail",
+  "Highlights": "Hautes lumières",
+  "Shadows": "Ombres",
+  "Midtones": "Tons moyens",
+  "Coarseness": "Grossièreté",
+  "Contrast": "Contraste",
+  "Presets": "Paramètres prédéfinis",
+  "Local Contrast presets": "Paramètres prédéfinis de contraste local",
+  "Clarity": "Clarté",
+  "HDR local tone mapping": "Mappage tonal local HDR"
+}

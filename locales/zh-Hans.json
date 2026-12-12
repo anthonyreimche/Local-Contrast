@@ -1,0 +1,23 @@
+{
+  "Local Contrast": "局部对比度",
+  "Laplacian": "拉普拉斯",
+  "Bilateral": "双边",
+  "Local laplacian: works on detail of every size and keeps edges free of halos.": "局部拉普拉斯：作用于各种尺寸的细节，边缘不产生光晕。",
+  "Bilateral grid: faster, and works on detail of one size, set by Coarseness.": "双边网格：更快，作用于单一尺寸的细节，由“粗糙度”设定。",
+  "100 % leaves the photo alone. Higher boosts local contrast, lower smooths it.": "100% 时照片不变。更高会增强局部对比度，更低则使其平滑。",
+  "The contrast of tones far brighter than their surroundings. Below 100 % compresses them, for an HDR look.": "比周围亮得多的色调的对比度。低于 100% 时将其压缩，呈现 HDR 效果。",
+  "The contrast of tones far darker than their surroundings. Below 100 % compresses them, for an HDR look.": "比周围暗得多的色调的对比度。低于 100% 时将其压缩，呈现 HDR 效果。",
+  "Midtone range: how wide a band of tones counts as midtones. Lower compresses more of the tonal range; higher gives detail a stronger boost.": "中间调范围：多宽的色调带算作中间调。更低会压缩更多色调范围；更高会更强地增强细节。",
+  "The size of the detail it works on, in pixels of the full photo.": "作用的细节尺寸，以完整照片的像素计。",
+  "The L* difference that counts as an edge, not overall contrast. Lower keeps finer edges and takes longer to render, down to 2; 1 renders as 2.": "被视为边缘的 L* 差值，而非整体对比度。更低会保留更细的边缘，渲染也更慢，最低到 2；1 按 2 渲染。",
+  "Detail": "细节",
+  "Highlights": "高光",
+  "Shadows": "阴影",
+  "Midtones": "中间调",
+  "Coarseness": "粗糙度",
+  "Contrast": "对比度",
+  "Presets": "预设",
+  "Local Contrast presets": "局部对比度预设",
+  "Clarity": "清晰度",
+  "HDR local tone mapping": "HDR 局部色调映射"
+}
