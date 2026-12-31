@@ -41,6 +41,10 @@ Settings carry the whole look. An edit made with version 1.0.3 or earlier may
 hold only the values that were changed; change any control once before
 copying it, or a paste keeps the target photo's own values for the rest.
 
+**In filled corners:** when Fill Edges fills the corners a straighten leaves
+empty, they are lifted as the photo beside them is, so no line shows along the
+photo's edge (Safelight 3.3.1 or newer).
+
 **Resetting:** resetting the panel on a photo already at the defaults makes
 no undo step.
 

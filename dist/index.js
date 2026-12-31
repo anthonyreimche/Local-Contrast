@@ -1107,6 +1107,7 @@ function ke() {
 			llDraws: 0,
 			blDraws: 0
 		},
+		edgeResult: { as: "offset" },
 		mask: { maskable: !0 }
 	};
 }

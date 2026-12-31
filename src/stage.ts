@@ -59,6 +59,10 @@ export function localContrastStage(): ProcessingStageContribution {
     ],
     deriveUniforms: (values) => ({ ...drawsFor(values) }),
     dormantWhen: { llDraws: 0, blDraws: 0 },
+    // Past the photo's edge, where another extension fills the frame, the copy
+    // is lifted as the photo beside it is: how far depends on its brightness,
+    // which the copy only got after the passes.
+    edgeResult: { as: "offset" },
     mask: { maskable: true },
   };
 }

@@ -106,6 +106,10 @@ describe("the stage", () => {
     expect(INLINE_GLSL.trim().startsWith("if (llDraws > 0 || blDraws > 0) {")).toBe(true);
   });
 
+  it("lifts a copy past the photo's edge as the photo beside it", () => {
+    expect(stage.edgeResult).toEqual({ as: "offset" });
+  });
+
   it("can run inside masks", () => {
     expect(stage.mask).toEqual({ maskable: true });
   });
