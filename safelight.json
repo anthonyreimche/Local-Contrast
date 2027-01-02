@@ -3,7 +3,7 @@
   "name": "Local Contrast",
   "version": "1.2.1",
   "description": "Local contrast and tonal compression on L*: a local laplacian filter with detail, highlights, shadows and midtone range, or a faster bilateral grid with coarseness and contrast. Clarity and HDR local tone mapping presets.",
-  "icon": "https://cdn.jsdelivr.net/gh/anthonyreimche/Local-Contrast@main/media/icon.jpg",
+  "icon": "https://cdn.jsdelivr.net/gh/anthonyreimche/Local-Contrast@main/media/icon-2.jpg",
   "author": "Anthony Reimche",
   "main": "dist/index.js",
   "license": "GPL-3.0-or-later",
