@@ -7,6 +7,8 @@ left as it was. It has the module's two filters: a **local laplacian** (the
 default), which works on detail of every size and keeps edges free of halos,
 and the older, faster **bilateral grid**.
 
+![Local Contrast is switched on and Detail is raised, and the waves, the moss and the edges of the rocks stand out.](media/clip-detail.webp)
+
 ## The controls
 
 - **Enabled**: the module's switch. Off by default, since the defaults
